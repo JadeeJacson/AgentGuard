@@ -2,7 +2,7 @@
 
 Agent 工具调用安全网关与沙箱执行系统。网关根据调用者的权限和任务范围决定哪些操作可以执行，沙箱限制获准操作能访问的资源。
 
-**当前进度**　项目设计阶段。仓库已整理设计草案和验收示例，尚未实现网关或沙箱。
+**当前进度**　项目设计阶段。[分模块实现计划](docs/plan/README.md) 附带可在本地运行的教学示例。完整网关和沙箱尚未实现。
 
 ## 一次文件任务
 
@@ -15,5 +15,11 @@ Agent 工具调用安全网关与沙箱执行系统。网关根据调用者的�
 | 读取任务范围外的文件 | `deny` | 拒绝请求，执行器调用次数为零 |
 
 [设计草案](docs/design.md) 说明谁能审批、批准后如何执行，以及怎样验证工具实际做了什么。
+
+## 从哪里开始
+
+- [项目路线与模块分工](docs/plan/README.md) · [工具接口与接入](docs/plan/01-gateway.md) · [策略候选](docs/plan/02-policy.md)
+- [审批与并发](docs/plan/03-approval.md) · [Hooks 实验](docs/plan/04-hooks.md) · [Windows 沙箱入门](docs/plan/05-sandbox.md)
+- [执行、审计与恢复](docs/plan/06-runtime.md) · [评测与选型](docs/plan/07-evaluation.md)
 
 [旧学习资料归档](archive/learning/)
