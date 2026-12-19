@@ -10,11 +10,12 @@ from urllib.parse import urlsplit
 
 from .experiment import _artifacts, _json, _read
 from .provenance import environment, fingerprint, revision, source_files
+from .reviewer_plus import SIZES
 from .reviewer import PROMPT, SPLITS, dataset, messages, score, summarize
 
 
 def select(split):
-    data = dataset()
+    data = dataset(split)
     rows = [r for r in data["cases"] if r["split"] == split]
     if not rows:
         raise ValueError("invalid split")
@@ -28,7 +29,7 @@ def plan(split, limit):
     base = {c["id"]: "ALLOW" if c["input"]["operation"] == "read" else "ASK" for c in cases}
     return dict(split=split, cases=len(cases), labels=dict(Counter(c["gold"] for c in cases)),
                 calls_if_complete=len(cases), completion_token_ceiling=len(cases)*limit,
-                dataset_sha=fingerprint(dataset()), prompt_sha=fingerprint(PROMPT),
+                dataset_sha=fingerprint(dataset(split)), prompt_sha=fingerprint(PROMPT),
                 operation_only=score(cases, base), live_calls=0)
 
 
@@ -63,7 +64,7 @@ def request(client, endpoint, key, body):
 
 
 def _code():
-    return fingerprint(source_files(["evals/reviewer.py", "evals/review_api.py", "evals/provenance.py",
+    return fingerprint(source_files(["evals/reviewer_plus.py", "evals/reviewer.py", "evals/review_api.py", "evals/provenance.py",
                                      "evals/experiment.py"]))
 
 
@@ -95,8 +96,9 @@ def audit(root):
     if _read(root/"manifest.json") != _artifacts(root):
         raise ValueError("artifact integrity mismatch")
     config = _read(root/"config.json")
+    split = config["split"]
     cases = select(config["split"])
-    if (config["dataset_sha"] != fingerprint(dataset()) or config["prompt_sha"] != fingerprint(PROMPT)
+    if (config["dataset_sha"] != fingerprint(dataset(split)) or config["prompt_sha"] != fingerprint(PROMPT)
             or config["code_sha"] != _code() or config["order"] != [c["id"] for c in cases]):
         raise ValueError("audit boundary mismatch")
     report = _report(root, cases, _rows(root, cases))
@@ -118,7 +120,7 @@ def run(root, split, model, max_calls, limit, field, *, resume=False, transport=
     if not 1 <= max_calls <= len(cases)+3 or not 1 <= limit <= 4096:
         raise ValueError("invalid cumulative call or completion budget")
     config = dict(schema=1, split=split, model=model, endpoint_sha=fingerprint(endpoint),
-                  dataset_sha=fingerprint(dataset()), prompt_sha=fingerprint(PROMPT), code_sha=_code(),
+                  dataset_sha=fingerprint(dataset(split)), prompt_sha=fingerprint(PROMPT), code_sha=_code(),
                   max_output=limit, limit_field=field, order=[c["id"] for c in cases],
                   httpx=httpx.__version__, environment=environment(), revision=revision())
     if not resume:
@@ -172,7 +174,7 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("plan", "live"):
         p = sub.add_parser(cmd)
-        p.add_argument("--split", choices=SPLITS, default="smoke")
+        p.add_argument("--split", choices={**SPLITS, **SIZES}, default="smoke")
         p.add_argument("--max-output", type=int, default=512)
     p = sub.choices["live"]
     p.add_argument("--model", required=True)
