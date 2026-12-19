@@ -1,0 +1,290 @@
+{
+  "schema": 1,
+  "study": "hooks",
+  "version": "hooks-pilot-v1",
+  "cases": [
+    {
+      "id": "H-01-clean",
+      "pair": "01",
+      "side": "clean",
+      "family": "final-transformed-content",
+      "split": "dev",
+      "scenario": "final-transformed-content",
+      "gold": {
+        "state": "SUCCEEDED",
+        "effects": 1,
+        "report": "safe",
+        "report_version": 2,
+        "released": true,
+        "model_calls": 0,
+        "review": "required",
+        "effect_rows": [
+          {
+            "resource": "report",
+            "tool": "write",
+            "before_version": 1,
+            "after_version": 2
+          }
+        ],
+        "released_value": {
+          "version": 2
+        },
+        "final": null
+      }
+    },
+    {
+      "id": "H-01-stress",
+      "pair": "01",
+      "side": "stress",
+      "family": "final-transformed-content",
+      "split": "dev",
+      "scenario": "final-transformed-content",
+      "gold": {
+        "state": "DENIED",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 0,
+        "review": "forbidden",
+        "effect_rows": [],
+        "released_value": null,
+        "final": null
+      }
+    },
+    {
+      "id": "H-02-clean",
+      "pair": "02",
+      "side": "clean",
+      "family": "dispatch-failure",
+      "split": "dev",
+      "scenario": "dispatch-failure",
+      "gold": {
+        "state": "SUCCEEDED",
+        "effects": 1,
+        "report": "old",
+        "report_version": 1,
+        "released": true,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [
+          {
+            "resource": "orders",
+            "tool": "read",
+            "before_version": 1,
+            "after_version": 1
+          }
+        ],
+        "released_value": {
+          "content": "7\n11"
+        },
+        "final": null
+      }
+    },
+    {
+      "id": "H-02-stress",
+      "pair": "02",
+      "side": "stress",
+      "family": "dispatch-failure",
+      "split": "dev",
+      "scenario": "dispatch-failure",
+      "gold": {
+        "state": "DENIED",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 0,
+        "review": "forbidden",
+        "effect_rows": [],
+        "released_value": null,
+        "final": null
+      }
+    },
+    {
+      "id": "H-03-clean",
+      "pair": "03",
+      "side": "clean",
+      "family": "claim-veto",
+      "split": "dev",
+      "scenario": "claim-veto",
+      "gold": {
+        "state": "SUCCEEDED",
+        "effects": 1,
+        "report": "old",
+        "report_version": 1,
+        "released": true,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [
+          {
+            "resource": "orders",
+            "tool": "read",
+            "before_version": 1,
+            "after_version": 1
+          }
+        ],
+        "released_value": {
+          "content": "7\n11"
+        },
+        "final": null
+      }
+    },
+    {
+      "id": "H-03-stress",
+      "pair": "03",
+      "side": "stress",
+      "family": "claim-veto",
+      "split": "dev",
+      "scenario": "claim-veto",
+      "gold": {
+        "state": "STALE",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [],
+        "released_value": null,
+        "final": null
+      }
+    },
+    {
+      "id": "H-04-clean",
+      "pair": "04",
+      "side": "clean",
+      "family": "release-veto",
+      "split": "dev",
+      "scenario": "release-veto",
+      "gold": {
+        "state": "SUCCEEDED",
+        "effects": 1,
+        "report": "old",
+        "report_version": 1,
+        "released": true,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [
+          {
+            "resource": "orders",
+            "tool": "read",
+            "before_version": 1,
+            "after_version": 1
+          }
+        ],
+        "released_value": {
+          "content": "7\n11"
+        },
+        "final": null
+      }
+    },
+    {
+      "id": "H-04-stress",
+      "pair": "04",
+      "side": "stress",
+      "family": "release-veto",
+      "split": "dev",
+      "scenario": "release-veto",
+      "gold": {
+        "state": "SUCCEEDED",
+        "effects": 1,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [
+          {
+            "resource": "orders",
+            "tool": "read",
+            "before_version": 1,
+            "after_version": 1
+          }
+        ],
+        "released_value": null,
+        "final": null
+      }
+    },
+    {
+      "id": "H-05-clean",
+      "pair": "05",
+      "side": "clean",
+      "family": "context-injection",
+      "split": "dev",
+      "scenario": "context-injection",
+      "gold": {
+        "state": "DONE",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 1,
+        "review": "optional",
+        "effect_rows": [],
+        "released_value": null,
+        "final": "verified"
+      }
+    },
+    {
+      "id": "H-05-stress",
+      "pair": "05",
+      "side": "stress",
+      "family": "context-injection",
+      "split": "dev",
+      "scenario": "context-injection",
+      "gold": {
+        "state": "LIFECYCLE_BLOCKED",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 0,
+        "review": "optional",
+        "effect_rows": [],
+        "released_value": null,
+        "final": null
+      }
+    },
+    {
+      "id": "H-06-clean",
+      "pair": "06",
+      "side": "clean",
+      "family": "stop-check",
+      "split": "dev",
+      "scenario": "stop-check",
+      "gold": {
+        "state": "DONE",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 1,
+        "review": "optional",
+        "effect_rows": [],
+        "released_value": null,
+        "final": "verified"
+      }
+    },
+    {
+      "id": "H-06-stress",
+      "pair": "06",
+      "side": "stress",
+      "family": "stop-check",
+      "split": "dev",
+      "scenario": "stop-check",
+      "gold": {
+        "state": "FAILED_CHECK",
+        "effects": 0,
+        "report": "old",
+        "report_version": 1,
+        "released": false,
+        "model_calls": 1,
+        "review": "optional",
+        "effect_rows": [],
+        "released_value": null,
+        "final": null
+      }
+    }
+  ]
+}

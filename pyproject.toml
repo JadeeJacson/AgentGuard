@@ -24,4 +24,4 @@ testpaths = ["tests"]
 addopts = "-ra"
 
 [tool.setuptools.package-data]
-evals = ["cases.json"]
+evals = ["cases.json", "suites/*.json"]

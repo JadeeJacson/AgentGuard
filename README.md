@@ -43,3 +43,7 @@ python scripts/check.py
 [原始设计](docs/design.md) · [早期模块计划与教学示例](docs/plan/README.md) · [学习资料归档](archive/learning/)
 
 历史计划和教学示例保留。V1 目录是目标设计，实际覆盖以实现状态和测试为准。
+
+### TEA-style research evaluation
+
+See [evals/README.md](evals/README.md), [core review and roadmap](docs/research/core-review-and-roadmap.md) and [ADR 0009](docs/adr/0009-tea-evaluation-infrastructure.md). New paired offline experiments: `python -m evals.experiment run --study hooks` or `--study approval`. Historical Foundation commands remain available.
