@@ -82,7 +82,7 @@ class ManagedRuntime:
         ctx = {"task": data["task"], "history": history, "run_id": run}
         fragments = self._gate(sid, Event.CONTEXT_PREPARE, {"run_id": run}).fragments
         ctx["fragments"] = list(fragments)
-        self._gate(sid, Event.BEFORE_MODEL, {"run_id": run, "turn": data["turn"]})
+        self._gate(sid, Event.BEFORE_MODEL, {"run_id": run, "turn": data["turn"], "context": ctx})
         return ctx
 
     def resume(self, sid, run, max_turns=10):
@@ -93,13 +93,13 @@ class ManagedRuntime:
         while data["turn"] < max_turns:
             if not data["batch"]:
                 response = self.model.chat(self._context(sid, run, data))
-                self._gate(sid, Event.AFTER_MODEL, {"run_id": run, "turn": data["turn"]})
                 if not isinstance(response, dict):
                     raise GuardError("INVALID_MODEL_RESPONSE")
+                self._gate(sid, Event.AFTER_MODEL, {"run_id": run, "turn": data["turn"], "candidate": response})
                 if set(response) == {"final"} and isinstance(response["final"], str):
                     if len(response["final"].encode()) > 16384:
                         raise GuardError("INVALID_MODEL_RESPONSE")
-                    stop = self.gateway.lifecycle(self.actor, sid, Event.BEFORE_STOP, {"run_id": run})
+                    stop = self.gateway.lifecycle(self.actor, sid, Event.BEFORE_STOP, {"run_id": run, "candidate_final": response["final"]})
                     data["status"] = "DONE" if stop.gate == Gate.PASS else "FAILED_CHECK"
                     data["final"] = response["final"] if stop.gate == Gate.PASS else None
                     self._save(sid, run, data, version)

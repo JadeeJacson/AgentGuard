@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from fastapi import FastAPI, Header, HTTPException, Depends
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr, StrictInt
 
 from .contracts import Principal, Intent, GuardError
 from .gateway import Gateway
@@ -32,6 +32,12 @@ class IntentDTO(DTO):
 class ReviewDTO(DTO):
     plan_digest: StrictStr
     approve: StrictBool
+
+
+class PermitDTO(DTO):
+    resource: StrictStr
+    max_uses: StrictInt
+    ttl_seconds: StrictInt
 
 
 class BatchItem(ReviewDTO):
@@ -93,6 +99,15 @@ def create_app(gateway: Gateway, tokens: dict[str, Principal]) -> FastAPI:
     @app.post("/v1/requests/{rid}/review")
     def review(rid: str, body: ReviewDTO, actor: Actor):
         return asdict(gateway.review(actor, rid, body.plan_digest, body.approve))
+
+    @app.post("/v1/sessions/{sid}/read-permits")
+    def issue_permit(sid: str, body: PermitDTO, actor: Actor):
+        return gateway.issue_read_permit(actor,sid,body.resource,body.max_uses,body.ttl_seconds)
+
+    @app.post("/v1/read-permits/{pid}/revoke")
+    def revoke_permit(pid: str, actor: Actor):
+        gateway.revoke_permit(actor,pid)
+        return {"revoked":True}
 
     @app.post("/v1/reviews/batch")
     def review_batch(body: BatchDTO, actor: Actor):

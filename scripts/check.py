@@ -9,6 +9,7 @@ def main():
         [sys.executable, "-m", "pytest", "-q"],
         [sys.executable, "-m", "agentguard.cli", "demo"],
         [sys.executable, "-m", "evals.run"],
+        [sys.executable, "-m", "evals.scoped"],
     ]
     failures = []
     for command in commands:

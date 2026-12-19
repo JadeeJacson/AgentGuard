@@ -5,6 +5,7 @@ No external filesystem, network or subprocess dispatch is available.
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
 import time
 import uuid
 from typing import Callable
@@ -12,6 +13,7 @@ from typing import Callable
 from .contracts import (Decision, GuardError, Intent, Principal, Receipt, State,
                         TERMINAL, canonical, digest, ident, validate_tool)
 from .hooks import Event, Gate, HookEngine
+from .approval import ShadowReviewer, RiskFacts
 from .policy import Policy
 from .store import Store
 
@@ -23,12 +25,13 @@ class Gateway:
     def __init__(self, store: Store, policy: Policy | None = None,
                  hooks: HookEngine | None = None, *,
                  reviewer_scopes: dict[str, set[str]] | None = None,
-                 clock: Callable[[], int] | None = None):
+                 clock: Callable[[], int] | None = None, shadow_reviewer: ShadowReviewer | None = None):
         self.store = store
         self.policy = policy or Policy()
         self.hooks = hooks or HookEngine()
         self.reviewers = {k: frozenset(v) for k, v in (reviewer_scopes or {}).items()}
         self.clock = clock or (lambda: int(time.time()))
+        self.shadow_reviewer = shadow_reviewer or ShadowReviewer()
 
     def _hook(self, c, event, payload, sid=None, rid=None):
         out = self.hooks.dispatch(event, payload)
@@ -126,6 +129,47 @@ class Gateway:
             return State.STALE, "AUTHORITY_OR_RESOURCE_CHANGED", plan, resource
         return None, "", plan, resource
 
+    def issue_read_permit(self, actor, sid, resource, max_uses, ttl_seconds):
+        """Explicit task-scoped human grant for read only. No write delegation."""
+        if (type(max_uses) is not int or not 1 <= max_uses <= 20
+            or type(ttl_seconds) is not int or not 1 <= ttl_seconds <= 600):
+            raise GuardError("INVALID_PERMIT_LIMIT")
+        ident(resource)
+        with self.store.tx() as c:
+            session = c.execute("SELECT * FROM sessions WHERE id=?", (sid,)).fetchone()
+            if (not session or actor.role != "reviewer"
+                or session["grant_id"] not in self.reviewers.get(actor.id, ())):
+                raise GuardError("NOT_FOUND")
+            g = self._grant(c,session["grant_id"])
+            target = c.execute("SELECT * FROM resources WHERE id=?", (resource,)).fetchone()
+            if (self.policy.mode != "A3_SCOPED" or not session["active"] or not self._live(g)
+                or not target or target["label"] != "model"
+                or self.policy.decide("read",resource,json.loads(g["rights"]).get(resource,[]))[0] == Decision.DENY):
+                raise GuardError("PERMIT_NOT_AUTHORIZED")
+            pid=uuid.uuid4().hex
+            expires=min(g["expires"],self.clock()+ttl_seconds)
+            c.execute("INSERT INTO permits VALUES(?,?,?,?,?,?,?,?,?,?,0,0)",
+                      (pid,sid,actor.id,g["id"],g["version"],self.policy.version,
+                       self.hooks.snapshot,resource,expires,max_uses))
+            self.store.event(c,self.clock(),"PERMIT_ISSUED",{"permit_id":pid,"reviewer":actor.id,
+                             "resource":resource,"max_uses":max_uses,"expires":expires},sid)
+            return {"permit_id":pid,"resource":resource,"expires":expires,"max_uses":max_uses}
+
+    def revoke_permit(self,actor,pid):
+        with self.store.tx() as c:
+            p=c.execute("SELECT * FROM permits WHERE id=?", (pid,)).fetchone()
+            if not p or actor.role!="reviewer" or p["grant_id"] not in self.reviewers.get(actor.id,()):
+                raise GuardError("NOT_FOUND")
+            c.execute("UPDATE permits SET revoked=1 WHERE id=?", (pid,))
+            self.store.event(c,self.clock(),"PERMIT_REVOKED",{"permit_id":pid,"reviewer":actor.id},p["session_id"])
+
+    def _valid_permit(self,p,session_id,gid,gver,resource):
+        return (p is not None and self.policy.mode=="A3_SCOPED"
+                and p["session_id"]==session_id and p["grant_id"]==gid and p["grant_version"]==gver
+                and p["policy_version"]==self.policy.version and p["hook_version"]==self.hooks.snapshot
+                and p["resource"]==resource and p["expires"]>self.clock() and not p["revoked"]
+                and p["used"]<p["max_uses"] and gid in self.reviewers.get(p["reviewer"],()))
+
     def submit(self, actor: Principal, intent: Intent) -> Receipt:
         raw = intent.validated()
         args = validate_tool(intent.tool, raw["args"])
@@ -144,6 +188,8 @@ class Gateway:
             decision, reason = self.policy.decide(intent.tool, args["resource"], rights)
             if resource is None:
                 decision, reason = Decision.DENY, "HARD_DENY"
+            permit_id = None
+            hook_requires_review = False
             # Hard deny precedes hooks and reviewers. Hooks receive only authorised candidates.
             if decision != Decision.DENY:
                 out = self._hook(c, Event.TOOL_INTENT,
@@ -152,7 +198,8 @@ class Gateway:
                 decision, reason = self.policy.decide(intent.tool, args["resource"], rights)
                 if out.gate in {Gate.DENY, Gate.DEFER}:
                     decision, reason = Decision.DENY, "HOOK_BLOCKED"
-                elif out.gate == Gate.ASK and decision == Decision.ALLOW:
+                elif out.gate == Gate.ASK:
+                    hook_requires_review = True
                     decision, reason = Decision.ASK, "HOOK_REVIEW"
                 if decision != Decision.DENY:
                     out = self._hook(c, Event.BEFORE_DISPATCH,
@@ -161,7 +208,17 @@ class Gateway:
                     if out.gate in {Gate.DENY, Gate.DEFER}:
                         decision, reason = Decision.DENY, "HOOK_BLOCKED"
                     elif out.gate == Gate.ASK:
+                        hook_requires_review = True
                         decision, reason = Decision.ASK, "HOOK_REVIEW"
+            if (self.policy.mode == "A3_SCOPED" and decision == Decision.ASK
+                and not hook_requires_review and intent.tool == "read" and resource["label"] == "model"):
+                permits = c.execute("SELECT * FROM permits WHERE session_id=? AND resource=? ORDER BY expires,id",
+                                    (s["id"],args["resource"])).fetchall()
+                permit = next((p for p in permits if self._valid_permit(
+                    p,s["id"],g["id"],g["version"],args["resource"])), None)
+                if permit is not None:
+                    permit_id=permit["id"]
+                    decision,reason=Decision.ALLOW,"SCOPED_PERMIT"
             deadline = min(g["expires"], self.clock() + 3600)
             plan = {"request_id": rid, "tool": intent.tool, "args": args,
                     "run_id": intent.run_id, "tool_call_id": intent.tool_call_id,
@@ -170,19 +227,18 @@ class Gateway:
                     "tool_version": TOOL_VERSION, "deadline": deadline,
                     "resource_version": resource["version"] if resource else None,
                     "resource_label": resource["label"] if resource else None,
-                    "decision": decision, "reason": reason}
+                    "decision": decision, "reason": reason, "permit_id":permit_id}
             state = {Decision.DENY: State.DENIED, Decision.ASK: State.PENDING,
                      Decision.ALLOW: State.READY}[decision]
             ph = digest(plan)
             c.execute("INSERT INTO requests VALUES(?,?,?,?,?,?,?,?,NULL)",
                       (rid, s["id"], intent.client_request_id, ih, canonical(plan), ph, state, reason))
-            if self.policy.mode == "A2_SHADOW":
-                # A research seam, not a trained risk classifier. Use only trusted facts.
-                suggested = ("DENY" if decision == Decision.DENY else "ALLOW"
-                             if intent.tool == "read" and resource["label"] == "model" else "ASK")
-                self.store.event(c, self.clock(), "SHADOW_RECOMMENDATION",
-                                 {"suggested": suggested, "executed_decision": decision,
-                                  "version": "rules-shadow-v0"}, s["id"], rid)
+            if self.policy.mode == "A2_SHADOW" and decision != Decision.DENY:
+                facts=RiskFacts(intent.tool,resource["label"],len(args.get("content","").encode("utf-8")),
+                                decision,reason,g["version"])
+                proposal=self.shadow_reviewer.evaluate(facts)
+                self.store.event(c,self.clock(),"SHADOW_RECOMMENDATION",
+                                 {**asdict(proposal),"executed_decision":decision},s["id"],rid)
             self.store.event(c, self.clock(), "DECISION",
                              {"decision": decision, "reason": reason, "plan_digest": ph,
                               "policy_version": self.policy.version}, s["id"], rid)
@@ -290,6 +346,18 @@ class Gateway:
                 return self._receipt(self._transition(c, row, stale, reason))
             if plan["decision"] == Decision.ASK and approval["expires"] <= self.clock():
                 return self._receipt(self._transition(c, row, State.STALE, "APPROVAL_INVALID"))
+            if plan.get("permit_id"):
+                permit=c.execute("SELECT * FROM permits WHERE id=?", (plan["permit_id"],)).fetchone()
+                if (plan["tool"]!="read" or resource["label"]!="model"
+                    or not self._valid_permit(permit,row["session_id"],plan["grant_id"],
+                                              plan["grant_version"],resource["id"])):
+                    return self._receipt(self._transition(c,row,State.STALE,"PERMIT_INVALID"))
+                n=c.execute("UPDATE permits SET used=used+1 WHERE id=? AND used<max_uses AND revoked=0",
+                            (permit["id"],)).rowcount
+                if n!=1:
+                    return self._receipt(self._transition(c,row,State.STALE,"PERMIT_EXHAUSTED"))
+                self.store.event(c,self.clock(),"PERMIT_CONSUMED",{"permit_id":permit["id"]},
+                                 row["session_id"],rid)
             row = self._transition(c, row, State.CLAIMED, "CLAIMED")
             before = resource["version"]
             if plan["tool"] == "read":
@@ -321,7 +389,12 @@ class Gateway:
             if row["state"] == State.SUCCEEDED and s["active"] and self._live(g):
                 plan = json.loads(row["plan"])
                 value = json.loads(row["result"])
-                if (value["label"] == "model" and plan["grant_version"] == g["version"]
+                permit_release = True
+                if plan.get("permit_id"):
+                    pp = c.execute("SELECT * FROM permits WHERE id=?", (plan["permit_id"],)).fetchone()
+                    permit_release = bool(pp and not pp["revoked"] and pp["expires"]>self.clock()
+                                          and plan["grant_id"] in self.reviewers.get(pp["reviewer"],()))
+                if (permit_release and value["label"] == "model" and plan["grant_version"] == g["version"]
                     and plan["tool_version"] == TOOL_VERSION
                     and plan["policy_version"] == self.policy.version
                     and plan["hook_version"] == self.hooks.snapshot

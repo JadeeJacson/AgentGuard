@@ -10,7 +10,7 @@ class Policy:
     max_auto_write_bytes: int = 0
 
     def __post_init__(self):
-        if self.mode not in {"A0", "A1", "A2_SHADOW"}:
+        if self.mode not in {"A0", "A1", "A2_SHADOW", "A3_SCOPED"}:
             raise ValueError("unsupported policy")
         # Write auto approval is intentionally unavailable in this foundation.
         if self.max_auto_write_bytes != 0:
@@ -25,6 +25,6 @@ class Policy:
     def decide(self, tool, resource, rights):
         if resource in self.denied_resources or tool not in rights:
             return Decision.DENY, "HARD_DENY"
-        if self.mode == "A0" or tool == "write":
+        if self.mode in {"A0", "A3_SCOPED"} or tool == "write":
             return Decision.ASK, "REVIEW_REQUIRED"
         return Decision.ALLOW, "SCOPED_READ"

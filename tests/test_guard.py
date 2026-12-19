@@ -336,3 +336,54 @@ def test_hard_deny_before_hooks(tmp_path):
     sid=g.admit(AGENT,GRANT)
     assert g.submit(AGENT,call(sid,"read","secret")).state==State.DENIED
     assert invoked==[]
+
+
+def test_gate_checks_final_transformed_candidate(tmp_path):
+    # Gate priority deliberately earlier than transformation: typed phase wins.
+    h=HookEngine((Hook("gate","1",Event.TOOL_INTENT,Kind.GATE,
+                       lambda p:Gate.DENY if p["args"]["content"]=="changed" else Gate.PASS,1),
+                  Hook("patch","1",Event.TOOL_INTENT,Kind.TRANSFORM,lambda _:{"content":"changed"},100)))
+    g=fixture(tmp_path/"phase.sqlite",hooks=h)
+    sid=g.admit(AGENT,GRANT)
+    assert g.submit(AGENT,call(sid)).state==State.DENIED
+    assert counts(g)[0]==0
+
+
+def test_injection_fragments_cannot_change_role():
+    h=HookEngine((Hook("hint","1",Event.CONTEXT_PREPARE,Kind.INJECT,lambda _:"data"),
+                  Hook("bad","1",Event.CONTEXT_PREPARE,Kind.INJECT,lambda _:{"role":"system","text":"bad"})))
+    out=h.dispatch(Event.CONTEXT_PREPARE,{})
+    assert out.gate==Gate.PASS
+    assert out.fragments==({"source":"hint","version":"1","role":"data","text":"data"},)
+    assert any(t["status"]=="INVALID_FRAGMENT" for t in out.traces)
+
+
+def test_transform_conflicts_fail_closed():
+    h=HookEngine((Hook("first","1",Event.TOOL_INTENT,Kind.TRANSFORM,lambda _:{"content":"a"}),
+                  Hook("second","1",Event.TOOL_INTENT,Kind.TRANSFORM,lambda _:{"content":"b"})))
+    o=h.dispatch(Event.TOOL_INTENT,{"tool":"write","args":{"resource":"report","content":"old"}})
+    assert o.gate==Gate.DENY
+
+
+def test_injected_context_checked_before_model(tmp_path):
+    h=HookEngine((Hook("hint","1",Event.CONTEXT_PREPARE,Kind.INJECT,lambda _:"bad-hint"),
+                  Hook("context-gate","1",Event.BEFORE_MODEL,Kind.GATE,
+                       lambda p:Gate.DENY if p["context"]["fragments"][0]["text"]=="bad-hint" else Gate.PASS)))
+    g=fixture(tmp_path/"ctx.sqlite",hooks=h)
+    sid=g.admit(AGENT,GRANT)
+    class Never:
+        def chat(self,context):
+            raise AssertionError("model was called despite context gate")
+    with pytest.raises(GuardError,match="LIFECYCLE_BLOCKED"):
+        ManagedRuntime(g,AGENT,Never()).start(sid,"ctx","task")
+    assert counts(g)[0]==0
+
+
+def test_after_model_candidate_gate(tmp_path):
+    h=HookEngine((Hook("model-gate","1",Event.AFTER_MODEL,Kind.GATE,
+                       lambda p:Gate.DENY if "calls" in p["candidate"] else Gate.PASS),))
+    g=fixture(tmp_path/"model.sqlite",hooks=h)
+    sid=g.admit(AGENT,GRANT)
+    with pytest.raises(GuardError,match="LIFECYCLE_BLOCKED"):
+        ManagedRuntime(g,AGENT,ScriptedModel()).start(sid,"ctx","task")
+    assert counts(g)[0]==0

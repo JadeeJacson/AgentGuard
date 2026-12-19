@@ -32,3 +32,11 @@ API 请求不接受 principal、role 或 grant 配置字段。service 和 client
 并不是操作系统安全隔离证据；本地有 DB 权限的任意代码可以绕过接口，生产需独立
 服务身份、资源 ACL、TLS/认证、限流、外部效果对账。只有 reference in-process ManagedRuntime
 支持完整治理能力；HTTP client 是 tool-only，不能冒充全生命周期 Adapter。
+
+## 可选 A3 scoped read
+
+使用同一模式启动/恢复 `--policy A3_SCOPED`。独立 reviewer 可 POST
+`/v1/sessions/{sid}/read-permits`，明确 body
+`{"resource":"orders","max_uses":3,"ttl_seconds":60}`；返回 permit_id。
+POST `/v1/read-permits/{pid}/revoke` 撤销。仅对已授权 model-labelled read 有效、
+不批准 write，必要 Hook 审批优先；计数在事务领取时消费。

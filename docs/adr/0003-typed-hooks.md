@@ -4,10 +4,12 @@
 ## 决策
 Gate 仅收紧；Transform 仅限冻结前 write 的 content 字段（重校验且冲突拒绝）；
 Inject 仅 context prepare，标记为 data、单片 2 KiB / 总 8 KiB；Observe 不影响结果。
-manifest source 与版本由可信维护者固定，优先级/id/version 排序，记录 snapshot；
+manifest source 与版本由可信维护者固定（当前以管理员显式版本维护，非代码签名）；先 Transform/Inject，再 Gate，再 Observe，
+同类按优先级/id/version 排序并记录 snapshot。Gate 必须检查最终变换后候选；
 DENY > DEFER > ASK > PASS。DEFER 当前安全阻止而非持久异步等待。Gate/Transform 异常
 fail closed；optional inject/observe 失败仅丢弃输出/记账。admission 在 session insert 前。
-Stop gate 未通过返回 FAILED_CHECK，不把工作宣称成功，不自动无界重试。
+BEFORE_MODEL 可信 Gate 能检查最终准备发送的合成上下文，AFTER_MODEL 能检查候选回复；
+事件日志只记录安全摘要。Stop gate 未通过返回 FAILED_CHECK，不把工作宣称成功，不自动无界重试。
 新增 hook 或版本变化使旧批准 stale。
 
 ## 代价

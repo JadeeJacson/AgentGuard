@@ -6,7 +6,6 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Callable, Any
-from types import MappingProxyType
 
 from .contracts import GuardError, canonical, digest, ident
 
@@ -87,11 +86,14 @@ class HookEngine:
                 or h.kind == Kind.TRANSFORM and h.event != Event.TOOL_INTENT
                 or h.kind == Kind.INJECT and h.event != Event.CONTEXT_PREPARE):
                 raise GuardError("UNSUPPORTED_HOOK_CAPABILITY")
-        self._hooks = tuple(sorted(hooks, key=lambda h: (h.priority, h.id, h.version)))
-        self.snapshot = digest([dict(id=h.id, version=h.version, event=h.event,
+        # All transformations complete before gates inspect the final intent.
+        # Otherwise a later patch could invalidate an earlier content-sensitive gate.
+        phase = {Kind.TRANSFORM: 0, Kind.INJECT: 0, Kind.GATE: 1, Kind.OBSERVE: 2}
+        self._hooks = tuple(sorted(hooks, key=lambda h: (phase[h.kind], h.priority, h.id, h.version)))
+        self.snapshot = digest({"ordering":"typed-phase-v1","hooks":[dict(id=h.id, version=h.version, event=h.event,
                                      kind=h.kind, priority=h.priority,
                                      timeout_ms=h.timeout_ms, source=h.source)
-                                for h in self._hooks])
+                                for h in self._hooks]})
 
     def dispatch(self, event: Event, payload: dict) -> Outcome:
         current = json.loads(canonical(payload))
@@ -128,6 +130,8 @@ class HookEngine:
                         raise GuardError("INVALID_FRAGMENT")
                     fragments.append({"source": h.id, "version": h.version,
                                       "role": "data", "text": result})
+                    # Later Gate callbacks inspect all accumulated fragments.
+                    current["context_fragments"] = list(fragments)
                 elif result is not None:
                     raise GuardError("OBSERVER_RETURNED_VALUE")
             except Exception as exc:

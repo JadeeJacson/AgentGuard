@@ -21,6 +21,12 @@ CREATE TABLE IF NOT EXISTS requests(
 CREATE TABLE IF NOT EXISTS approvals(
  request_id TEXT PRIMARY KEY REFERENCES requests(id), reviewer TEXT NOT NULL,
  plan_hash TEXT NOT NULL, verdict TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS permits(
+ id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES sessions(id),
+ reviewer TEXT NOT NULL, grant_id TEXT NOT NULL, grant_version INTEGER NOT NULL,
+ policy_version TEXT NOT NULL, hook_version TEXT NOT NULL, resource TEXT NOT NULL,
+ expires INTEGER NOT NULL, max_uses INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0,
+ revoked INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS effects(
  request_id TEXT PRIMARY KEY REFERENCES requests(id), resource TEXT NOT NULL,
  tool TEXT NOT NULL, before_version INTEGER NOT NULL, after_version INTEGER NOT NULL);

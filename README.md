@@ -2,7 +2,7 @@
 
 面向 Agent Runtime 的可插拔治理与安全执行网关（reference foundation）。
 
-**当前进度：** Python 受管 reference loop、确定性策略、类型化 Hooks、持久暂停/审批、
+**当前进度：** Python 受管 reference loop、确定性策略、类型化 Hooks、持久暂停/审批、限次读预授权和 shadow reviewer、
 合成资源执行与审计、HTTP 演示及离线评测已实现。不是生产级 sandbox 或通用安全代理。
 [实际实现与限制](docs/implementation-status.md) · [V1 设计](docs/v1/README.md) · [ADR](docs/adr/README.md)
 
@@ -13,6 +13,7 @@ Python 3.11+，纯离线 demo 不需要模型密钥或第三方依赖。
 ```bash
 python -m agentguard.cli demo
 python -m evals.run
+python -m evals.scoped
 ```
 
 完整本地检查（含 FastAPI API 测试）：

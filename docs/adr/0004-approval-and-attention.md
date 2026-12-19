@@ -1,5 +1,5 @@
 # ADR 0004 — 计划级审批，注意力单独计量
-状态：A0/A1 与审批绑定、batch primitive 实施；A2/A3 完整研究待做（2026-12-19）
+状态：A0/A1 与审批绑定、batch primitive 实施；A2/A3 基础扩展见 ADR 0008，完整研究待做（2026-12-19）
 
 ## 背景
 [Claude Auto Mode 研究](https://claude.com/resources/articles/auto-mode-default-in-claude-code)
@@ -14,7 +14,7 @@ A0 合规操作逐项审；A1 授权内读自动允许，write 必人审。hard 
 并发状态事务化。批量 API 最多 20 个显式的独立 verdict，每项不改变授权，部分成功可见，
 不允许一个自然语言批准覆盖全部。A2_SHADOW 仅记确定性原型建议，不使用真实 LLM，也不改变
 A1 执行路线；将来增加模型 reviewer 前先固定 dev/holdout、误放行阈值及成本。
-A3 范围型可撤销计数授权未实现，不扩大真实操作风险。
+A3 范围型可撤销读计数授权在 [ADR 0008](0008-scoped-permit-shadow-reviewer.md) 后已加入；写入仍必须人审。
 审阅呈现次数与审阅项目数、等待与有效审阅时间分别记录；没有真人试验不得宣称降低疲劳。
 
 ## 代价

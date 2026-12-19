@@ -31,7 +31,7 @@ def demo():
             raise SystemExit(1)
 
 
-def serve_demo(db, port):
+def serve_demo(db, port, mode):
     """Loopback-only demonstration. Requires explicit local credentials."""
     from .service import create_app
     import uvicorn
@@ -41,9 +41,10 @@ def serve_demo(db, port):
         or any(len(x)<24 or not x.isascii() for x in (agent_token,reviewer_token))):
         raise SystemExit("Set two different 24+ character ASCII demo bearer tokens in the environment.")
     if not db.exists():
-        gateway = fixture(db)
+        gateway = fixture(db,mode=mode)
     else:
-        gateway = Gateway(Store(db), reviewer_scopes={REVIEWER.id:{GRANT}})
+        from .policy import Policy
+        gateway = Gateway(Store(db),Policy(mode), reviewer_scopes={REVIEWER.id:{GRANT}})
         with gateway.store.tx() as c:
             if not c.execute("SELECT 1 FROM grants WHERE id=? AND owner=?", (GRANT,AGENT.id)).fetchone():
                 raise SystemExit("Not an initialized AgentGuard demo fixture database.")
@@ -56,13 +57,14 @@ def main():
     parser.add_argument("command", choices=["demo","serve-demo"])
     parser.add_argument("--db",type=Path)
     parser.add_argument("--port",type=int,default=8765)
+    parser.add_argument("--policy",choices=["A0","A1","A2_SHADOW","A3_SCOPED"],default="A1")
     args=parser.parse_args()
     if args.command=="demo":
         demo()
     elif args.db is None:
         parser.error("serve-demo requires --db with a dedicated fixture database path")
     else:
-        serve_demo(args.db,args.port)
+        serve_demo(args.db,args.port,args.policy)
 
 
 if __name__ == "__main__":

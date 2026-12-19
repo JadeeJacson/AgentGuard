@@ -12,3 +12,4 @@
 | [0005](0005-checkpoint-resume.md) | 原 call_id、暂停恢复、幂等 |
 | [0006](0006-verify-before-done.md) | 独立检查、CI、可复现证据 |
 | [0007](0007-eval-baseline.md) | 固定回放、独立判分与开销探针 |
+| [0008](0008-scoped-permit-shadow-reviewer.md) | 限次数预授权、独立 shadow reviewer |
