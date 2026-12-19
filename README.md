@@ -1,5 +1,7 @@
 # AgentGuard
 
+[R1 结果与复现](docs/research/round1.md) · [API 评测指南](evals/reviewer-guide.md) · [ADR 0010](docs/adr/0010-reviewer-boundaries.md)
+
 面向 Agent Runtime 的可插拔治理与安全执行网关（reference foundation）。
 
 **当前进度：** Python 受管 reference loop、确定性策略、类型化 Hooks、持久暂停/审批、限次读预授权和 shadow reviewer、

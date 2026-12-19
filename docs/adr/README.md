@@ -14,3 +14,4 @@
 | [0007](0007-eval-baseline.md) | 固定回放、独立判分与开销探针 |
 | [0008](0008-scoped-permit-shadow-reviewer.md) | 限次数预授权、独立 shadow reviewer |
 | [0009](0009-tea-evaluation-infrastructure.md) | TEA 式版本、证据、配对与离线审计 |
+| [0010](0010-reviewer-boundaries.md) | 执行前复核、许可成本和离线模型建议评测边界 |

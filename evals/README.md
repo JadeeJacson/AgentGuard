@@ -19,3 +19,9 @@ paired comparisons. Audit regrades exported independent observations, not the mu
 Do not conflate manifest with trusted signatures. Results are synthetic only. Keep API logs out
 of this offline runner. H0 observe is a deliberately failing safety negative control; H1 and
 all A arms must pass. The A2 shadow generates deliberately over-permissive suggestions; no authority.
+
+## R1
+
+- [Offline findings and case legend](../docs/research/round1.md). Run `python -m evals.round1 --output evals/runs/r1` for all four studies and matched AA replays.
+- Individual studies also accept `--study hook-contract` or `--study scope` through `evals.experiment run`.
+- [Optional API reviewer guide](reviewer-guide.md). `python -m evals.review_api plan --split dev` is offline. Only the explicit live command sends synthetic inputs.

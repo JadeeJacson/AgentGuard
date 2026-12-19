@@ -1,5 +1,7 @@
 # Foundation 复审、走读与后续研究
 
+后续进展见 [R1 复审和结果](round1.md) 与 [ADR 0010](../adr/0010-reviewer-boundaries.md)。H-next 和 A-scope 已执行首批离线实验，A-reviewer 已准备题集与运行器。下文保留上一版规划。
+
 2026-12-19，基准为 AgentGuard `06c97064697cee5f1a398c7d255e7706de4b7a59`，
 前一版远端 Linux/Windows × Python 3.11/3.12 CI 通过。
 TEA main `46aace9a78075c11221ed676e559a445391eb511` 和远端 research/recovery-memory-archive
