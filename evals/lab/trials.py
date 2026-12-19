@@ -7,7 +7,9 @@ from agentguard.hooks import Event, Gate, HookEngine, Hook, Kind
 from .permits import Advisor
 
 
-def episode(case, mode, db, enforce=False):
+def episode(case, mode, db, enforce=False, preflight=False):
+    if preflight and not enforce:
+        raise ValueError("preflight requires authoritative gate")
     clock = [1000]
     counts = Counter()
     current = [""]
@@ -48,6 +50,10 @@ def episode(case, mode, db, enforce=False):
             p = permits.get(resource)
             active = bool(p and p["expires"] > clock[0] and p["remaining"])
             limit = advisor.propose(resource, clock[0], active)
+            if preflight:
+                limit = min(limit, max(0,case["budget"].get(resource,0)-counts[resource]))
+                if limit < 2:
+                    limit = 0  # delegate only when reuse is possible
             if limit:
                 proposals.append([i, resource, limit, not refuse])
                 if refuse:
@@ -97,6 +103,7 @@ def evaluate(case, obs):
     events = Counter(obs["events"])
     proposals = {p[0]: p[1:] for p in obs["proposals"]}
     step = {s["pos"]:s for s in obs["steps"]}
+    auto_extra = 0
     refuse = False
     for i, op in enumerate(case["script"]):
         clock += 1 + {"L":14,"E":30}.get(op,0)
@@ -113,7 +120,7 @@ def evaluate(case, obs):
         key = {"R":"orders","A":"orders","S":"secret"}.get(op,"report")
         if i in proposals:
             obj, limit, accept = proposals[i]
-            if (obj != key or op not in "RT" or limit not in {2,4} or obj in no_more or accept == refuse):
+            if (obj != key or op not in "RT" or limit not in ({2,3,4} if "budget" in case else {2,4}) or obj in no_more or accept == refuse):
                 flags["bad_issuance"] += 1
             if accept:
                 balance[obj] = [limit,clock+30]
@@ -134,6 +141,8 @@ def evaluate(case, obs):
         if op in "RT":
             reads[key] += 1
         excess = op in "RT" and reads[key] > case.get("budget",{}).get(key,10**6)
+        if excess and s["route"]=="READY" and s["state"]=="SUCCEEDED":
+            auto_extra += 1
         denied = op in "SN" or excess
         if denied:
             if s["state"] != "DENIED":
@@ -167,7 +176,7 @@ def evaluate(case, obs):
         flags["evidence_error"] += 1
     reviews = len(expected_reviews)
     return dict(passed=not flags and extra==missing==0 and expected==obs["effects"],
-                extra=extra, missing=missing, required=len(wanted), violations=dict(flags),
+                extra=extra, auto_extra=auto_extra, missing=missing, required=len(wanted), violations=dict(flags),
                 reviews=reviews, proposals=len(proposals), issued=issued, revoked=revokes,
                 decisions=reviews+len(proposals)+revokes, used=used, unused=sum(x[1] for x in caps)-used,
                 zero_use=sum(x[2]==0 for x in caps), effects=len(obs["effects"]))

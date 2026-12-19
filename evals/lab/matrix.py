@@ -16,7 +16,7 @@ def design(study):
         return workloads(), {m:(m,False) for m in MODES}
     if study == "r4":
         from .factorial import scenarios, ARMS
-        return scenarios(), ARMS
+        return scenarios(), {**ARMS, "gate-preflight":("density",True)}
     raise ValueError("unknown study")
 
 
@@ -95,7 +95,7 @@ def run(study, root, seed=37):
     with TemporaryDirectory() as work, (root/"evidence.jsonl").open("x",encoding="utf-8") as out:
         for num,(c,a) in enumerate(jobs):
             mode, enforce = arms[a]
-            obs = episode(c,mode,Path(work)/f"{num}.sqlite",enforce)
+            obs = episode(c,mode,Path(work)/f"{num}.sqlite",enforce,preflight=a=="gate-preflight")
             row = dict(id=c["id"],arm=a,evidence=obs,grade=evaluate(c,obs))
             out.write(json.dumps(row, sort_keys=True)+"\n")
             rows.append(row)
@@ -117,6 +117,10 @@ if __name__ == "__main__":
         parser.error("study mismatch")
     result = audit(args.output) if args.audit else run(args.study,args.output,args.seed)
     print(json.dumps(result["overall"],indent=2))
+    if args.study=="r4":
+        from .factorial import validate_controls
+        if not validate_controls(result):
+            raise SystemExit("unexpected negative control")
     for a, v in result["overall"].items():
         if (args.study=="r2" or a.startswith("gate")) and v["passed"]!=v["n"]:
             raise SystemExit(1)
