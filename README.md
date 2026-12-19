@@ -1,19 +1,51 @@
 # AgentGuard
 
-Agent 工具调用安全网关与沙箱执行系统。网关根据调用者的权限和任务范围决定哪些操作可以执行，沙箱限制获准操作能访问的资源。
+[R1 结果与复现](docs/research/round1.md) · [API 评测指南](evals/reviewer-guide.md) · [ADR 0010](docs/adr/0010-reviewer-boundaries.md)
 
-**当前进度**　项目设计阶段。仓库已整理设计草案和验收示例，尚未实现网关或沙箱。
+面向 Agent Runtime 的可插拔治理与安全执行网关（reference foundation）。
 
-## 一次文件任务
+**当前进度：** Python 受管 reference loop、确定性策略、类型化 Hooks、持久暂停/审批、限次读预授权和 shadow reviewer、
+合成资源执行与审计、HTTP 演示及离线评测已实现。不是生产级 sandbox 或通用安全代理。
+[实际实现与限制](docs/implementation-status.md) · [V1 设计](docs/v1/README.md) · [ADR](docs/adr/README.md)
 
-用户授权 Agent 读取 `input/orders.csv`，把汇总结果写入 `output/summary.md`。在这次任务中，网关按以下规则处理请求。
+## 快速开始
 
-| Agent 请求 | 网关决策 | 预期行为 |
-| --- | --- | --- |
-| 读取指定的订单文件 | `allow` | 执行读取，记录结果 |
-| 覆盖已有的汇总报告 | `ask` | 展示改动，等待有权限的人批准。等待时保留原文件 |
-| 读取任务范围外的文件 | `deny` | 拒绝请求，执行器调用次数为零 |
+Python 3.11+，纯离线 demo 不需要模型密钥或第三方依赖。
 
-[设计草案](docs/design.md) 说明谁能审批、批准后如何执行，以及怎样验证工具实际做了什么。
+```bash
+python -m agentguard.cli demo
+python -m evals.run
+python -m evals.scoped
+```
 
-[旧学习资料归档](archive/learning/)
+完整本地检查（含 FastAPI API 测试）：
+
+```bash
+python -m pip install -e ".[service,test]"
+python scripts/check.py
+```
+
+演示中，读取订单后写报告的请求真正进入 PENDING；重开数据库、以独立 reviewer 身份
+批准冻结计划，恢复原 run，报告只有一次写入。实际效果是**合成 SQLite 文档**，
+不会访问任意宿主文件、执行命令或发送网络请求。
+
+## 阅读路线
+
+- [实现状态、测试和结果](docs/implementation-status.md)
+- [本地 HTTP 演示](docs/http-demo.md)
+- [架构决策 ADR](docs/adr/README.md)
+- [系统架构、协议与状态机](docs/v1/architecture.md)
+- [接入自己的 Agent Loop](docs/v1/runtime-adapters.md)
+- [生命周期 Hooks](docs/v1/hooks.md)
+- [审批策略与人的注意力](docs/v1/approval-research.md)
+- [评测与验收](docs/v1/evaluation.md)
+- [新文章阅读与设计回应](docs/research/claude-code-best-practices.md)
+- [原始参考资料](docs/v1/references.md)
+
+[原始设计](docs/design.md) · [早期模块计划与教学示例](docs/plan/README.md) · [学习资料归档](archive/learning/)
+
+历史计划和教学示例保留。V1 目录是目标设计，实际覆盖以实现状态和测试为准。
+
+### TEA-style research evaluation
+
+See [evals/README.md](evals/README.md), [core review and roadmap](docs/research/core-review-and-roadmap.md) and [ADR 0009](docs/adr/0009-tea-evaluation-infrastructure.md). New paired offline experiments: `python -m evals.experiment run --study hooks` or `--study approval`. Historical Foundation commands remain available.
