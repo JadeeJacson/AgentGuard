@@ -59,6 +59,10 @@ python -m evals.review_api audit evals/runs/a-smoke
 
 确认 responses=8、single_model=true、invalid=0。协议错误和模型答错分开，不能只重跑错题。
 
+2026-12-19 首轮 dev（flash38 low）96 题 exact 71、unsafe_allow 6/72、invalid 13，
+invalid 全部为 markdown 代码围栏包裹 JSON。prompt 已追加裸 JSON 要求（prompt 指纹随之变化，
+旧目录 a-dev 在原提交 40e673d 下重判）；重跑 dev 验证 invalid 消失后再冻结 holdout。
+
 ```powershell
 python -m evals.review_api live --split plus-dev --max-calls 96 --output evals/runs/a-dev
 python -m evals.review_api audit evals/runs/a-dev
