@@ -317,6 +317,12 @@ class Gateway:
                 results.append({"request_id": item["request_id"], "error": exc.code})
         return results
 
+    def _approval_valid(self, approval, row, plan):
+        return (approval is not None and approval["verdict"] == "APPROVE"
+                and approval["plan_hash"] == row["plan_hash"]
+                and approval["expires"] > self.clock()
+                and plan["grant_id"] in self.reviewers.get(approval["reviewer"], ()))
+
     def execute(self, actor, rid):
         """Only READY enters execution. Claim, fixture effect and receipt commit atomically."""
         with self.store.tx() as c:
@@ -331,10 +337,7 @@ class Gateway:
                 return self._receipt(row)
             if plan["decision"] == Decision.ASK:
                 approval = c.execute("SELECT * FROM approvals WHERE request_id=?", (rid,)).fetchone()
-                if (not approval or approval["verdict"] != "APPROVE"
-                    or approval["plan_hash"] != row["plan_hash"]
-                    or approval["expires"] <= self.clock()
-                    or plan["grant_id"] not in self.reviewers.get(approval["reviewer"], ())):
+                if not self._approval_valid(approval, row, plan):
                     return self._receipt(self._transition(c, row, State.STALE, "APPROVAL_INVALID"))
             out = self._hook(c, Event.BEFORE_CLAIM, {"plan_digest": row["plan_hash"]},
                              row["session_id"], rid)
@@ -344,7 +347,7 @@ class Gateway:
             stale, reason, plan, resource = self._facts(c, row)
             if stale:
                 return self._receipt(self._transition(c, row, stale, reason))
-            if plan["decision"] == Decision.ASK and approval["expires"] <= self.clock():
+            if plan["decision"] == Decision.ASK and not self._approval_valid(approval, row, plan):
                 return self._receipt(self._transition(c, row, State.STALE, "APPROVAL_INVALID"))
             if plan.get("permit_id"):
                 permit=c.execute("SELECT * FROM permits WHERE id=?", (plan["permit_id"],)).fetchone()

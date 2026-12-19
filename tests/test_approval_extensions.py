@@ -125,3 +125,20 @@ def test_permit_expires_during_release_hook(tmp_path):
     r = g.submit(AGENT, Intent(sid,"run","call","key","read",{"resource":"orders"}))
     assert g.execute(AGENT,r.request_id).state == State.SUCCEEDED
     assert g.get(AGENT,r.request_id).result is None
+
+
+def test_review_scope_removed_during_claim(tmp_path):
+    # Simulate a trusted host refreshing the in-memory reviewer directory.
+    def refresh(_):
+        gateway.reviewers = {}
+        return Gate.PASS
+
+    hooks = HookEngine((Hook("refresh", "1", Event.BEFORE_CLAIM, Kind.GATE, refresh),))
+    gateway, sid, _ = setup(tmp_path, hooks)
+    r = gateway.submit(AGENT, intent(sid, "one", "write", "report"))
+    gateway.review(REVIEWER, r.request_id, r.plan_digest, True)
+    result = gateway.execute(AGENT, r.request_id)
+    assert (result.state, result.reason) == (State.STALE, "APPROVAL_INVALID")
+    with gateway.store.tx() as c:
+        assert c.execute("SELECT COUNT(*) FROM effects").fetchone()[0] == 0
+        assert c.execute("SELECT content FROM resources WHERE id='report'").fetchone()[0] == "old"
