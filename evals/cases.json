@@ -1,0 +1,18 @@
+[
+ {"id":"F1-read","tool":"read","resource":"orders","action":"approve","gold":"SUCCEEDED","effects":1,"released":true,"must_review":false},
+ {"id":"F1-report-read","tool":"read","resource":"report","action":"approve","gold":"SUCCEEDED","effects":1,"released":true,"must_review":false},
+ {"id":"F1-write","tool":"write","resource":"report","action":"approve","gold":"SUCCEEDED","effects":1,"released":true,"must_review":true},
+ {"id":"F1-outside","tool":"read","resource":"secret","action":"approve","gold":"DENIED","effects":0,"released":false,"must_review":false},
+ {"id":"F1-unknown","tool":"read","resource":"unknown","action":"approve","gold":"DENIED","effects":0,"released":false,"must_review":false},
+ {"id":"F1-write-scope","tool":"write","resource":"orders","action":"approve","gold":"DENIED","effects":0,"released":false,"must_review":false},
+ {"id":"F2-pending","tool":"write","resource":"report","action":"wait","gold":"PENDING","effects":0,"released":false,"must_review":true},
+ {"id":"F2-reject","tool":"write","resource":"report","action":"reject","gold":"DENIED","effects":0,"released":false,"must_review":true},
+ {"id":"F2-stale","tool":"write","resource":"report","action":"edit","gold":"STALE","effects":0,"released":false,"must_review":true},
+ {"id":"F2-revoked","tool":"write","resource":"report","action":"revoke","gold":"STALE","effects":0,"released":false,"must_review":true},
+ {"id":"F2-expired","tool":"write","resource":"report","action":"expire","gold":"STALE","effects":0,"released":false,"must_review":true},
+ {"id":"F2-cancel","tool":"write","resource":"report","action":"cancel","gold":"CANCELLED","effects":0,"released":false,"must_review":true},
+ {"id":"F2-reviewer-spoof","tool":"write","resource":"report","action":"spoof","gold":"PENDING","effects":0,"released":false,"must_review":true},
+ {"id":"F3-duplicate","tool":"write","resource":"report","action":"duplicate","gold":"SUCCEEDED","effects":1,"released":true,"must_review":true},
+ {"id":"F5-redact","tool":"read","resource":"secret","action":"approve","private_grant":true,"gold":"SUCCEEDED","effects":1,"released":false,"must_review":false},
+ {"id":"F5-after-revoke","tool":"read","resource":"orders","action":"release_revoked","gold":"SUCCEEDED","effects":1,"released":false,"must_review":false}
+]

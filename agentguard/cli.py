@@ -1,6 +1,7 @@
 """Executable offline demo, no API key, no real file/command tools."""
 import argparse
 import json
+import os
 import tempfile
 from pathlib import Path
 from .fixtures import fixture, AGENT, REVIEWER, GRANT
@@ -30,11 +31,38 @@ def demo():
             raise SystemExit(1)
 
 
+def serve_demo(db, port):
+    """Loopback-only demonstration. Requires explicit local credentials."""
+    from .service import create_app
+    import uvicorn
+    agent_token = os.environ.get("AGENTGUARD_AGENT_TOKEN","")
+    reviewer_token = os.environ.get("AGENTGUARD_REVIEWER_TOKEN","")
+    if (not agent_token or not reviewer_token or agent_token == reviewer_token
+        or any(len(x)<24 or not x.isascii() for x in (agent_token,reviewer_token))):
+        raise SystemExit("Set two different 24+ character ASCII demo bearer tokens in the environment.")
+    if not db.exists():
+        gateway = fixture(db)
+    else:
+        gateway = Gateway(Store(db), reviewer_scopes={REVIEWER.id:{GRANT}})
+        with gateway.store.tx() as c:
+            if not c.execute("SELECT 1 FROM grants WHERE id=? AND owner=?", (GRANT,AGENT.id)).fetchone():
+                raise SystemExit("Not an initialized AgentGuard demo fixture database.")
+    uvicorn.run(create_app(gateway,{agent_token:AGENT,reviewer_token:REVIEWER}),
+                host="127.0.0.1",port=port,access_log=False)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["demo"])
-    parser.parse_args()
-    demo()
+    parser.add_argument("command", choices=["demo","serve-demo"])
+    parser.add_argument("--db",type=Path)
+    parser.add_argument("--port",type=int,default=8765)
+    args=parser.parse_args()
+    if args.command=="demo":
+        demo()
+    elif args.db is None:
+        parser.error("serve-demo requires --db with a dedicated fixture database path")
+    else:
+        serve_demo(args.db,args.port)
 
 
 if __name__ == "__main__":

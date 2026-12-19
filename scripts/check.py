@@ -1,0 +1,23 @@
+"""One cross-platform command for verifiable PR acceptance."""
+import subprocess
+import sys
+
+
+def main():
+    commands = [
+        [sys.executable, "-m", "compileall", "-q", "agentguard", "evals", "tests"],
+        [sys.executable, "-m", "pytest", "-q"],
+        [sys.executable, "-m", "agentguard.cli", "demo"],
+        [sys.executable, "-m", "evals.run"],
+    ]
+    failures = []
+    for command in commands:
+        print("CHECK:", " ".join(command), flush=True)
+        if subprocess.run(command, check=False).returncode:
+            failures.append(command)
+    print("FAILED" if failures else "ALL CHECKS PASSED", len(failures))
+    return bool(failures)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

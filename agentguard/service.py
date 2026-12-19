@@ -5,6 +5,7 @@ from typing import Annotated, Any
 
 from fastapi import FastAPI, Header, HTTPException, Depends
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from .contracts import Principal, Intent, GuardError
@@ -52,6 +53,10 @@ def create_app(gateway: Gateway, tokens: dict[str, Principal]) -> FastAPI:
     async def guard_error(request, exc):
         return JSONResponse(status_code=404 if exc.code == "NOT_FOUND" else 409,
                             content={"error": exc.code})
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_dto(request, exc):
+        return JSONResponse(status_code=422,content={"error":"INVALID_DTO"})
 
     def authenticate(authorization: Annotated[str | None, Header()] = None):
         if authorization and authorization.startswith("Bearer "):

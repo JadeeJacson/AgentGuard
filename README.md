@@ -1,23 +1,44 @@
 # AgentGuard
 
-面向 Agent Runtime 的可插拔治理与安全执行网关（设计阶段）。核心目标是控制 Agent 的执行权限、生命周期与人工审批，在不牺牲安全约束的前提下减少不必要的审批。
+面向 Agent Runtime 的可插拔治理与安全执行网关（reference foundation）。
 
-**当前进度**：V1 架构与实验协议提案；运行时代码尚未实现。已有三个离线教学示例。
+**当前进度：** Python 受管 reference loop、确定性策略、类型化 Hooks、持久暂停/审批、
+合成资源执行与审计、HTTP 演示及离线评测已实现。不是生产级 sandbox 或通用安全代理。
+[实际实现与限制](docs/implementation-status.md) · [V1 设计](docs/v1/README.md) · [ADR](docs/adr/README.md)
 
-- [V1 设计入口与实施路线](docs/v1/README.md)
+## 快速开始
+
+Python 3.11+，纯离线 demo 不需要模型密钥或第三方依赖。
+
+```bash
+python -m agentguard.cli demo
+python -m evals.run
+```
+
+完整本地检查（含 FastAPI API 测试）：
+
+```bash
+python -m pip install -e ".[service,test]"
+python scripts/check.py
+```
+
+演示中，读取订单后写报告的请求真正进入 PENDING；重开数据库、以独立 reviewer 身份
+批准冻结计划，恢复原 run，报告只有一次写入。实际效果是**合成 SQLite 文档**，
+不会访问任意宿主文件、执行命令或发送网络请求。
+
+## 阅读路线
+
+- [实现状态、测试和结果](docs/implementation-status.md)
+- [本地 HTTP 演示](docs/http-demo.md)
+- [架构决策 ADR](docs/adr/README.md)
 - [系统架构、协议与状态机](docs/v1/architecture.md)
 - [接入自己的 Agent Loop](docs/v1/runtime-adapters.md)
 - [生命周期 Hooks](docs/v1/hooks.md)
 - [审批策略与人的注意力](docs/v1/approval-research.md)
 - [评测与验收](docs/v1/evaluation.md)
-- [技术调研与原项目学习资料索引](docs/v1/references.md)
+- [新文章阅读与设计回应](docs/research/claude-code-best-practices.md)
+- [原始参考资料](docs/v1/references.md)
 
-## 第一个演示
+[原始设计](docs/design.md) · [早期模块计划与教学示例](docs/plan/README.md) · [学习资料归档](archive/learning/)
 
-用户授权 Agent 读取指定订单文件并更新汇总报告：授权范围内的低风险读取可以自动进行；覆盖需要评审具体变更；任务范围外的读取被拒绝且无实际副作用；审批期间文件改变则旧批准失效。服务重启后仍可查询待审批请求，但不能重复执行已领取的写入。
-
-## 历史资料
-
-[原始设计](docs/design.md) · [PR #6 早期模块计划与教学示例](docs/plan/README.md) · [学习资料归档](archive/learning/)
-
-旧计划保留为学习与设计演进记录；与 V1 冲突时以后者为准。沙箱是边界支撑而非本项目主要研究对象。
+历史计划和教学示例保留。V1 目录是目标设计，实际覆盖以实现状态和测试为准。

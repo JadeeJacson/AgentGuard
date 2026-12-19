@@ -16,6 +16,9 @@ from .policy import Policy
 from .store import Store
 
 
+TOOL_VERSION = "fixture-v1"
+
+
 class Gateway:
     def __init__(self, store: Store, policy: Policy | None = None,
                  hooks: HookEngine | None = None, *,
@@ -113,6 +116,7 @@ class Gateway:
         if (not s or not s["active"] or not self._live(g)
             or s["grant_id"] != plan["grant_id"] or s["owner"] != g["owner"]
             or g["version"] != plan["grant_version"]
+            or plan["tool_version"] != TOOL_VERSION
             or self.policy.version != plan["policy_version"]
             or self.hooks.snapshot != plan["hook_version"]
             or not resource or resource["version"] != plan["resource_version"]
@@ -163,7 +167,7 @@ class Gateway:
                     "run_id": intent.run_id, "tool_call_id": intent.tool_call_id,
                     "grant_id": g["id"], "grant_version": g["version"],
                     "policy_version": self.policy.version, "hook_version": self.hooks.snapshot,
-                    "tool_version": "fixture-v1", "deadline": deadline,
+                    "tool_version": TOOL_VERSION, "deadline": deadline,
                     "resource_version": resource["version"] if resource else None,
                     "resource_label": resource["label"] if resource else None,
                     "decision": decision, "reason": reason}
@@ -318,6 +322,7 @@ class Gateway:
                 plan = json.loads(row["plan"])
                 value = json.loads(row["result"])
                 if (value["label"] == "model" and plan["grant_version"] == g["version"]
+                    and plan["tool_version"] == TOOL_VERSION
                     and plan["policy_version"] == self.policy.version
                     and plan["hook_version"] == self.hooks.snapshot
                     and self.policy.decide(plan["tool"], plan["args"]["resource"],
