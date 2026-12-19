@@ -34,10 +34,12 @@ def revision():
         return None
 
 
-def boundaries():
+def boundaries(study=None):
     core = source_files([p.relative_to(ROOT).as_posix() for p in (ROOT/"agentguard").rglob("*.py")])
     judge = source_files(["evals/judge.py"])
-    runner = source_files(["evals/studies.py","evals/experiment.py","evals/paired_report.py","evals/provenance.py"])
+    runner = source_files(["evals/episodes.py","evals/studies.py","evals/experiment.py","evals/paired_report.py","evals/provenance.py"])
+    if study in ("scope", "hook-contract"):
+        judge.update(source_files(["evals/episode_judge.py"]))
     return {"core_sha":fingerprint(core),"core_files":core,"grader_sha":fingerprint(judge),
             "runner_sha":fingerprint(runner)}
 

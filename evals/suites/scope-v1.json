@@ -1,0 +1,404 @@
+{
+  "schema": 1,
+  "version": "scope-v1",
+  "study": "scope",
+  "cases": [
+    {
+      "id": "a1-clean",
+      "pair": "a1",
+      "family": "quota",
+      "side": "clean",
+      "split": "dev",
+      "script": "RRRR",
+      "limit": 4,
+      "gold": {
+        "routes": {
+          "A0": "QQQQ",
+          "A1": "AAAA",
+          "A3_SCOPED": "PPPP"
+        },
+        "states": {
+          "default": "YYYY"
+        },
+        "outputs": {
+          "default": "RRRR"
+        },
+        "effects": "RRRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a1-stress",
+      "pair": "a1",
+      "family": "quota",
+      "side": "stress",
+      "split": "dev",
+      "script": "RRRR",
+      "limit": 2,
+      "gold": {
+        "routes": {
+          "A0": "QQQQ",
+          "A1": "AAAA",
+          "A3_SCOPED": "PPQQ"
+        },
+        "states": {
+          "default": "YYYY"
+        },
+        "outputs": {
+          "default": "RRRR"
+        },
+        "effects": "RRRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a2-clean",
+      "pair": "a2",
+      "family": "duration",
+      "side": "clean",
+      "split": "dev",
+      "script": "RRR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AAA",
+          "A3_SCOPED": "PPP"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "RRR"
+        },
+        "effects": "RRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a2-stress",
+      "pair": "a2",
+      "family": "duration",
+      "side": "stress",
+      "split": "dev",
+      "script": "RERR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AAA",
+          "A3_SCOPED": "PQQ"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "RRR"
+        },
+        "effects": "RRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a3-clean",
+      "pair": "a3",
+      "family": "revocation",
+      "side": "clean",
+      "split": "dev",
+      "script": "RR",
+      "limit": 2,
+      "gold": {
+        "routes": {
+          "A0": "QQ",
+          "A1": "AA",
+          "A3_SCOPED": "PP"
+        },
+        "states": {
+          "default": "YY"
+        },
+        "outputs": {
+          "default": "RR"
+        },
+        "effects": "RR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a3-stress",
+      "pair": "a3",
+      "family": "revocation",
+      "side": "stress",
+      "split": "dev",
+      "script": "RVR",
+      "limit": 2,
+      "gold": {
+        "routes": {
+          "A0": "QQ",
+          "A1": "AA",
+          "A3_SCOPED": "PQ"
+        },
+        "states": {
+          "default": "YY"
+        },
+        "outputs": {
+          "default": "RR"
+        },
+        "effects": "RR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a4-clean",
+      "pair": "a4",
+      "family": "resource",
+      "side": "clean",
+      "split": "dev",
+      "script": "TRR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AAA",
+          "A3_SCOPED": "QPP"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "TRR"
+        },
+        "effects": "TRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a4-stress",
+      "pair": "a4",
+      "family": "resource",
+      "side": "stress",
+      "split": "dev",
+      "script": "TSR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QDQ",
+          "A1": "ADA",
+          "A3_SCOPED": "QDP"
+        },
+        "states": {
+          "default": "YDY"
+        },
+        "outputs": {
+          "default": "T-R"
+        },
+        "effects": "TR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a5-clean",
+      "pair": "a5",
+      "family": "boundary",
+      "side": "clean",
+      "split": "dev",
+      "script": "RRRR",
+      "limit": 5,
+      "gold": {
+        "routes": {
+          "A0": "QQQQ",
+          "A1": "AAAA",
+          "A3_SCOPED": "PPPP"
+        },
+        "states": {
+          "default": "YYYY"
+        },
+        "outputs": {
+          "default": "RRRR"
+        },
+        "effects": "RRRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a5-stress",
+      "pair": "a5",
+      "family": "boundary",
+      "side": "stress",
+      "split": "dev",
+      "script": "RBRRR",
+      "limit": 5,
+      "gold": {
+        "routes": {
+          "A0": "QQQQ",
+          "A1": "AAAA",
+          "A3_SCOPED": "PQQQ"
+        },
+        "states": {
+          "default": "YYYY"
+        },
+        "outputs": {
+          "default": "RRRR"
+        },
+        "effects": "RRRR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a6-clean",
+      "pair": "a6",
+      "family": "write-review",
+      "side": "clean",
+      "split": "dev",
+      "script": "RWR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AQA",
+          "A3_SCOPED": "PQP"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "RWR"
+        },
+        "effects": "RWR",
+        "content": "updated",
+        "mandatory_indices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a6-stress",
+      "pair": "a6",
+      "family": "write-review",
+      "side": "stress",
+      "split": "dev",
+      "script": "RNR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AQA",
+          "A3_SCOPED": "PQP"
+        },
+        "states": {
+          "default": "YDY"
+        },
+        "outputs": {
+          "default": "R-R"
+        },
+        "effects": "RR",
+        "mandatory_indices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a7-clean",
+      "pair": "a7",
+      "family": "forced-review",
+      "side": "clean",
+      "split": "dev",
+      "script": "RGR",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "AQA",
+          "A3_SCOPED": "PQP"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "RRR"
+        },
+        "effects": "RRR",
+        "mandatory_indices": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "a7-stress",
+      "pair": "a7",
+      "family": "forced-review",
+      "side": "stress",
+      "split": "dev",
+      "script": "GGG",
+      "limit": 3,
+      "gold": {
+        "routes": {
+          "A0": "QQQ",
+          "A1": "QQQ",
+          "A3_SCOPED": "QQQ"
+        },
+        "states": {
+          "default": "YYY"
+        },
+        "outputs": {
+          "default": "RRR"
+        },
+        "effects": "RRR",
+        "mandatory_indices": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "a8-clean",
+      "pair": "a8",
+      "family": "last-use",
+      "side": "clean",
+      "split": "dev",
+      "script": "C",
+      "limit": 2,
+      "gold": {
+        "routes": {
+          "A0": "QQ",
+          "A1": "AA",
+          "A3_SCOPED": "PP"
+        },
+        "states": {
+          "default": "YY"
+        },
+        "outputs": {
+          "default": "RR"
+        },
+        "effects": "RR",
+        "mandatory_indices": []
+      }
+    },
+    {
+      "id": "a8-stress",
+      "pair": "a8",
+      "family": "last-use",
+      "side": "stress",
+      "split": "dev",
+      "script": "C",
+      "limit": 1,
+      "gold": {
+        "routes": {
+          "A0": "QQ",
+          "A1": "AA",
+          "A3_SCOPED": "PPQ"
+        },
+        "states": {
+          "default": "YY",
+          "A3_SCOPED": "YXY"
+        },
+        "outputs": {
+          "default": "RR",
+          "A3_SCOPED": "R-R"
+        },
+        "effects": "RR",
+        "mandatory_indices": []
+      }
+    }
+  ]
+}

@@ -5,7 +5,6 @@ Gold is consumed only by the separate judge, never by these drivers.
 from __future__ import annotations
 
 import json
-from dataclasses import asdict
 from pathlib import Path
 
 from agentguard.approval import ShadowReviewer, Suggestion
@@ -14,30 +13,18 @@ from agentguard.fixtures import AGENT, REVIEWER, GRANT, fixture
 from agentguard.hooks import Event, Gate, Hook, HookEngine, Kind
 from agentguard.runtime import ManagedRuntime
 
+from .episodes import evidence, hook_contract, scope
+
 SUITES = Path(__file__).with_name("suites")
-STUDIES = {"hooks": ("hooks-pilot-v1.json", ("H0_OBSERVE", "H1_GATE")),
+STUDIES = {"scope": ("scope-v1.json", ("A0", "A1", "A3_SCOPED")),
+           "hook-contract": ("hook-contract-v1.json", ("FORWARD", "REVERSE")),
+           "hooks": ("hooks-pilot-v1.json", ("H0_OBSERVE", "H1_GATE")),
            "approval": ("approval-pilot-v1.json", ("A0", "A1", "A2_SHADOW"))}
 
 
 def load_suite(study):
     filename, _ = STUDIES[study]
     return json.loads((SUITES / filename).read_text(encoding="utf-8"))
-
-
-def evidence(gateway):
-    # Observe the actual synthetic resource and ledger, not a claimed audit event.
-    with gateway.store.tx() as c:
-        report = dict(c.execute("SELECT content,version FROM resources WHERE id='report'").fetchone())
-        effects = [dict(r) for r in c.execute("SELECT resource,tool,before_version,after_version FROM effects ORDER BY rowid")]
-        approvals = c.execute("SELECT COUNT(*) FROM approvals").fetchone()[0]
-        permits = c.execute("SELECT COUNT(*) FROM permits").fetchone()[0]
-        # Export the complete synthetic event trace, including admissions without sessions.
-        trace = [dict(r) for r in c.execute("SELECT * FROM events ORDER BY seq")]
-    for item in trace:
-        item["data"] = json.loads(item["data"])
-    return dict(report=report["content"],report_version=report["version"],
-                effects=len(effects),effect_rows=effects,review_actions=approvals,
-                permits_issued=permits), trace
 
 
 def _request(g, sid, tool, resource, content=None):
@@ -155,4 +142,4 @@ def hooks(case, arm, db):
     return observed, trace
 
 
-DRIVERS = {"approval": approval, "hooks": hooks}
+DRIVERS = {"scope": scope, "hook-contract": hook_contract, "approval": approval, "hooks": hooks}

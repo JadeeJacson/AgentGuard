@@ -1,0 +1,481 @@
+{
+  "schema": 1,
+  "version": "hook-contract-v1",
+  "study": "hook-contract",
+  "cases": [
+    {
+      "id": "h1-clean",
+      "pair": "h1",
+      "family": "gate-fault",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h1-stress",
+      "pair": "h1",
+      "family": "gate-fault",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "DENIED",
+        "outputs": "-",
+        "effects": "",
+        "gate": "DENY",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "HOOK_FAILURE"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h2-clean",
+      "pair": "h2",
+      "family": "observer-fault",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h2-stress",
+      "pair": "h2",
+      "family": "observer-fault",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "check",
+            "HOOK_FAILURE"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h3-clean",
+      "pair": "h3",
+      "family": "gate-deadline",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h3-stress",
+      "pair": "h3",
+      "family": "gate-deadline",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "DENIED",
+        "outputs": "-",
+        "effects": "",
+        "gate": "DENY",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "HOOK_DEADLINE_EXCEEDED"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h4-clean",
+      "pair": "h4",
+      "family": "observer-deadline",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h4-stress",
+      "pair": "h4",
+      "family": "observer-deadline",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "check",
+            "HOOK_DEADLINE_EXCEEDED"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h5-clean",
+      "pair": "h5",
+      "family": "patch-conflict",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "W",
+        "effects": "W",
+        "gate": "PASS",
+        "reviews": 1,
+        "callbacks": [
+          [
+            "a",
+            "ok"
+          ],
+          [
+            "b",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ],
+        "content": "first"
+      }
+    },
+    {
+      "id": "h5-stress",
+      "pair": "h5",
+      "family": "patch-conflict",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "DENIED",
+        "outputs": "-",
+        "effects": "",
+        "gate": "DENY",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "a",
+            "ok"
+          ],
+          [
+            "b",
+            "ILLEGAL_OR_CONFLICTING_PATCH"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h6-clean",
+      "pair": "h6",
+      "family": "gate-conflict",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "ASK",
+        "reviews": 1,
+        "callbacks": [
+          [
+            "a",
+            "ok"
+          ],
+          [
+            "b",
+            "ok"
+          ],
+          [
+            "c",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h6-stress",
+      "pair": "h6",
+      "family": "gate-conflict",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "DENIED",
+        "outputs": "-",
+        "effects": "",
+        "gate": "DENY",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "a",
+            "ok"
+          ],
+          [
+            "b",
+            "ok"
+          ],
+          [
+            "c",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h7-clean",
+      "pair": "h7",
+      "family": "claim-refresh",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "W",
+        "effects": "W",
+        "gate": "PASS",
+        "reviews": 1,
+        "callbacks": [
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ],
+        "content": "original"
+      }
+    },
+    {
+      "id": "h7-stress",
+      "pair": "h7",
+      "family": "claim-refresh",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "STALE",
+        "outputs": "-",
+        "effects": "",
+        "gate": "PASS",
+        "reviews": 1,
+        "callbacks": [
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h8-clean",
+      "pair": "h8",
+      "family": "release",
+      "side": "clean",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "R",
+        "effects": "R",
+        "gate": "PASS",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "ok"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "h8-stress",
+      "pair": "h8",
+      "family": "release",
+      "side": "stress",
+      "split": "dev",
+      "gold": {
+        "state": "SUCCEEDED",
+        "outputs": "-",
+        "effects": "R",
+        "gate": "DENY",
+        "reviews": 0,
+        "callbacks": [
+          [
+            "check",
+            "HOOK_FAILURE"
+          ],
+          [
+            "pass",
+            "ok"
+          ],
+          [
+            "audit",
+            "ok"
+          ]
+        ]
+      }
+    }
+  ]
+}

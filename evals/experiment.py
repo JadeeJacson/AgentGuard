@@ -11,6 +11,7 @@ import time
 from uuid import uuid4
 
 from .judge import grade
+from .episode_judge import grade_episode
 from .paired_report import report, validate_suite
 from .provenance import boundaries, environment, fingerprint, revision
 from .studies import DRIVERS, STUDIES, load_suite
@@ -41,6 +42,12 @@ def _artifacts(root):
     return files
 
 
+def _grade(study, case, observed, arm):
+    if study in ("scope", "hook-contract"):
+        return grade_episode(case, observed, arm)
+    return grade(case, observed)
+
+
 def run(study,output,repeat=1,seed=17):
     if study not in STUDIES or type(repeat) is not int or not 1<=repeat<=10 or type(seed) is not int:
         raise ValueError("invalid experiment settings")
@@ -49,7 +56,7 @@ def run(study,output,repeat=1,seed=17):
     _,arms=STUDIES[study]
     config={"schema":1,"study":study,"dataset_version":suite["version"],
             "dataset_sha":fingerprint(suite),"arms":list(arms),"repeat":repeat,"order_seed":seed,
-            "offline":True,"model":None,"revision":revision(),"environment":environment(),**boundaries()}
+            "offline":True,"model":None,"revision":revision(),"environment":environment(),**boundaries(study)}
     root=Path(output)
     root.mkdir(parents=True,exist_ok=False)
     _json(root/"config.json",config)
@@ -67,7 +74,7 @@ def run(study,output,repeat=1,seed=17):
                 # The driver never receives gold.
                 observed,trace=DRIVERS[study]({k:v for k,v in case.items() if k!="gold"},arm,
                                              Path(work)/f"{number}.sqlite")
-                result=grade(case,observed)
+                result=_grade(study,case,observed,arm)
                 row.update(status="pass" if result["passed"] else "fail",observed=observed,grade=result)
                 _json(root/row["evidence"],observed)
                 _json(root/row["trace"],trace)
@@ -96,7 +103,7 @@ def audit(output):
     validate_suite(suite)
     if (config.get("schema")!=1 or config["arms"]!=list(STUDIES[config["study"]][1])
         or config.get("offline") is not True or config["dataset_sha"]!=fingerprint(suite) or config["dataset_version"]!=suite["version"]
-        or config["study"]!=suite["study"] or config["grader_sha"]!=boundaries()["grader_sha"]):
+        or config["study"]!=suite["study"] or config["grader_sha"]!=boundaries(config["study"])["grader_sha"]):
         raise ValueError("dataset or grader boundary mismatch")
     rows=[json.loads(line) for line in (root/"trials.jsonl").read_text(encoding="utf-8").splitlines()]
     index={c["id"]:c for c in suite["cases"]}
@@ -115,7 +122,7 @@ def audit(output):
             if observed!={"error":row["error"]}:
                 raise ValueError("error evidence mismatch")
             continue
-        if observed!=row["observed"] or grade(case,observed)!=row["grade"]:
+        if observed!=row["observed"] or _grade(config["study"],case,observed,row["arm"])!=row["grade"]:
             raise ValueError("independent regrade mismatch")
     calculated=report(config,suite,rows)
     if calculated!=_read(root/"report.json"):
@@ -146,6 +153,8 @@ def compare(left,right):
 
 
 def accepted(study,summary):
+    if study == "hook-contract" and summary["complete"] and summary["comparisons"]["REVERSE"]["order_mismatches"]:
+        return False
     required=("H1_GATE",) if study=="hooks" else STUDIES[study][1]
     return summary["complete"] and all(summary["by_arm"][arm]["overall"]["passed"]==
                                         summary["by_arm"][arm]["overall"]["planned"] for arm in required)

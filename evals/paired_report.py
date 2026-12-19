@@ -95,6 +95,32 @@ def report(config,suite,rows):
                             "side_delta_pp":{s:round(100*mean(after[c["id"]]-before[c["id"]]
                                                               for c in cases if c["side"]==s),6)
                                              for s in ("clean","stress")}}
+    if complete and config["study"] == "scope":
+        for arm in arms:
+            own = [r["observed"] for r in rows if r["arm"] == arm]
+            counts = {k: sum(o[k] for o in own) for k in
+                      ("review_actions", "permits_issued", "revocations", "consumed", "effects")}
+            counts["scripted_decisions"] = sum(counts[k] for k in ("review_actions", "permits_issued", "revocations"))
+            counts["stale"] = sum(o["states"].count("X") for o in own)
+            mandatory = {c["id"]: c["gold"]["mandatory_indices"] for c in cases}
+            counts["mandatory_required"] = sum(map(len, mandatory.values())) * n
+            counts["mandatory_presented"] = sum(
+                r["observed"]["routes"][i:i+1] == "Q"
+                for r in rows if r["arm"] == arm for i in mandatory[r["id"]])
+            by_arm[arm]["attention"] = counts
+        def cost(arm, case_id, trial):
+            o = index[arm, case_id, trial]["observed"]
+            return o["review_actions"] + o["permits_issued"] + o["revocations"]
+
+        for base in ["A0", "A1"]:
+            diffs = [cost("A3_SCOPED", i, t) - cost(base, i, t) for i in ids for t in range(1, n+1)]
+            comparisons["A3_SCOPED"]["decisions_vs_"+base] = dict(
+                net=sum(diffs), fewer=sum(x < 0 for x in diffs), more=sum(x > 0 for x in diffs),
+                equal=diffs.count(0))
+    if complete and config["study"] == "hook-contract":
+        comparisons["REVERSE"]["order_mismatches"] = sum(
+            index["FORWARD",i,t]["observed"] != index["REVERSE",i,t]["observed"]
+            for i in ids for t in range(1,n+1))
     return {"schema":"agentguard-paired-v1","complete":complete,"by_arm":by_arm,
             "comparisons":comparisons,"limitations":["fixed synthetic dev cases; no independent holdout",
                 "repetitions measure replay reproducibility, not model variance",
