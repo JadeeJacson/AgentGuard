@@ -15,3 +15,8 @@
 | [0008](0008-scoped-permit-shadow-reviewer.md) | 限次数预授权、独立 shadow reviewer |
 | [0009](0009-tea-evaluation-infrastructure.md) | TEA 式版本、证据、配对与离线审计 |
 | [0010](0010-reviewer-boundaries.md) | 执行前复核、许可成本和离线模型建议评测边界 |
+| [0011](0011-expanded-contracts.md) | R1 扩展分类题与 Gate 合同组合 |
+| [0012](0012-permit-advisor.md) | R2 在线许可建议、成本和额度 |
+| [0013](0013-two-hosts.md) | R3 固定 TEA 与受管宿主双轨实验 |
+| [0014](0014-factorial.md) | R4 任务配额、因子交互和预检 |
+| [0015](0015-human-and-latency.md) | R5 真人研究、并发与延迟 |

@@ -1,5 +1,9 @@
 # 基础实现进度与实际验收
 
+**R1–R5** · [实验报告](../docs/research/series.md) · [复现、API 与真人实验](../evals/campaign.md) · [ADR](../docs/adr/README.md)
+
+扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+
 [R1 更新](research/round1.md) 已完成 v0.1.2 复核、Hook 顺序与多步许可实验。[模型建议评测](../evals/reviewer-guide.md) 已准备，尚未调用真实 API。下文保留早期阶段记录。
 
 日期：2026-12-19。此文区分目标设计和已经实际执行的验证。

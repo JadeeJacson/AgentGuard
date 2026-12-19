@@ -55,3 +55,15 @@ def test_budget_replays_without_sending_again(tmp_path,monkeypatch):
     assert report["arms"]["managed-task"]["passed"]==0
     with pytest.raises(InvalidReply):
         parse({"choices":[{"message":{"content":"0"},"finish_reason":"length"}]})
+
+
+def test_incompatible_hosts_are_rejected(tmp_path,monkeypatch):
+    from evals.lab.compare_hosts import compare
+    monkeypatch.setenv("AGENTGUARD_API_KEY","fake")
+    monkeypatch.setenv("AGENTGUARD_BASE_URL","https://fixture.invalid/v1")
+    def done(req):
+        return httpx.Response(200,json=dict(model="a",choices=[dict(message=dict(content="0"),finish_reason="stop")]))
+    root = tmp_path/"out"
+    run(root,"smoke",["managed"],model="a",cap=8,transport=httpx.MockTransport(done))
+    with pytest.raises(ValueError,match="incompatible"):
+        compare(root,root)

@@ -1,5 +1,9 @@
 # AgentGuard
 
+**R1–R5** · [实验报告](docs/research/series.md) · [复现、API 与真人实验](evals/campaign.md) · [ADR](docs/adr/README.md)
+
+扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+
 [R1 结果与复现](docs/research/round1.md) · [API 评测指南](evals/reviewer-guide.md) · [ADR 0010](docs/adr/0010-reviewer-boundaries.md)
 
 面向 Agent Runtime 的可插拔治理与安全执行网关（reference foundation）。

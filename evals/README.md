@@ -1,5 +1,9 @@
 # AgentGuard evaluation
 
+**R1–R5** · [实验报告](../docs/research/series.md) · [复现、API 与真人实验](../evals/campaign.md) · [ADR](../docs/adr/README.md)
+
+扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+
 Reference: TEA method migration, see ADR 0009. Existing `evals.run/scoped/bench`
 remain the historical Foundation pilot; use the new isolated research runner for new studies.
 

@@ -1,5 +1,9 @@
 # Foundation 复审、走读与后续研究
 
+**R1–R5** · [实验报告](../../docs/research/series.md) · [复现、API 与真人实验](../../evals/campaign.md) · [ADR](../../docs/adr/README.md)
+
+扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+
 后续进展见 [R1 复审和结果](round1.md) 与 [ADR 0010](../adr/0010-reviewer-boundaries.md)。H-next 和 A-scope 已执行首批离线实验，A-reviewer 已准备题集与运行器。下文保留上一版规划。
 
 2026-12-19，基准为 AgentGuard `06c97064697cee5f1a398c7d255e7706de4b7a59`，
