@@ -5,11 +5,12 @@ import sys
 
 def main():
     commands = [
-        [sys.executable, "-m", "compileall", "-q", "agentguard", "evals", "tests"],
+        [sys.executable, "-m", "compileall", "-q", "agentguard", "guard_runtime", "evals", "tests"],
         [sys.executable, "-m", "pytest", "-q"],
         [sys.executable, "-m", "agentguard.cli", "demo"],
         [sys.executable, "-m", "evals.run"],
         [sys.executable, "-m", "evals.scoped"],
+        [sys.executable, "-m", "evals.next.release", "verify", "docs/research/next-results"],
     ]
     failures = []
     for command in commands:

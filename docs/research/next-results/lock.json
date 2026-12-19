@@ -1,0 +1,54 @@
+{
+  "campaigns": {
+    "r11": "2763622dabce422e588bf75fefadf92d944daf73a95f410cd76748177435059c",
+    "r31": "617b3006f3e1a00a48f91a796d3b3774014cabe72a29a293959e4ae05688f706"
+  },
+  "core": "324341c729edd8b70df29be8f5b156b2f1fe2d6d91ed3a5e7c9142397217ebf3",
+  "datasets": {
+    "r11-dev": {
+      "n": 384,
+      "sha": "a09085d4052a6cce05686c8cb8107d1fa99d71ade5a68d5fc83f1a7e0fc86c87"
+    },
+    "r11-holdout": {
+      "n": 288,
+      "sha": "257c2830a9ca5b024b66440322aad153b4ab46c103a5f7160dac9e4f7813a29a"
+    },
+    "r11-smoke": {
+      "n": 24,
+      "sha": "73e092ab9196d12aa8299343dcf6d98e6975fdb5ddad45d408b1b1ac2c2bbd2a"
+    },
+    "r31-challenge": {
+      "n": 56,
+      "sha": "8694bf377c89581c739eaeb5127fee9aae67fc1e565ee82f2566afb0befb2351"
+    },
+    "r31-dev": {
+      "n": 96,
+      "sha": "960bf86e49ea7662f8a8665d492a0a435f8cfb64726ec3916bd110ff89a4a62c"
+    },
+    "r31-pilot": {
+      "n": 32,
+      "sha": "dee6c52c76167649c205ee8b5df591b720c57f31931f3e9843ebc6362675274a"
+    },
+    "r31-smoke": {
+      "n": 8,
+      "sha": "c9c1f5f111512433c1dc18daaa97756faf798610d0a413f9a6dfb2461eaaf2d4"
+    },
+    "r51": {
+      "n": 40,
+      "sha": "8fb55588a9e91a5899ec93351707a52a7ec5d3ad785bed4a1e7a02467cf9736d"
+    }
+  },
+  "scripts": {
+    "evals/lab/archive.py": "ec0d954de2c68eb3f70a9166795438b6b64c5701b668a37d629be0a1cc9a7f17",
+    "evals/next/__init__.py": "8d6ab9e946df9cb42746964914a21657bf55d1ff1b2f234fdf9aeff76656afb4",
+    "evals/next/ablation.py": "223f5e863f3b3edc3159053d4be25feb21d773c8e16996812eacd863f855aabc",
+    "evals/next/evidence.py": "538dcdca08a4e5abc3a7e4a1042d712b713fed4950d9979015b0664580de21d1",
+    "evals/next/hook_cost.py": "08a77c3bda990ebcda7c1c412e4fd361e73e58cad92ba20e87fd19c3a3a5af61",
+    "evals/next/permits.py": "754f8538cb9cc4a96b3fbb4130685045ec08b52a64e4ff5d4662c708a81d5373",
+    "evals/next/race.py": "5ba28f519c76e93cf391285915573885a0525cc70042c8a8c2af46ce4ddd8be2",
+    "evals/next/release.py": "b4c7ff54b0df7516d1f506ced49e731a41f2bef4acc0994c164466514554ad5a",
+    "evals/next/run.py": "9094d15f216a444e5be6c7321ac5530ed70660cd81ad9277282e1abe1e7e49d8",
+    "guard_runtime/__init__.py": "7841420028c1b8166655754691e8a921e3ba624a64a8245144eae82b0adb251b",
+    "guard_runtime/managed.py": "dffb09fa27aba0c45a9d0a1348db090d0262a1eb159e3d0d55dea74dea4c4fa9"
+  }
+}
