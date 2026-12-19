@@ -1,25 +1,23 @@
 # AgentGuard
 
-Agent 工具调用安全网关与沙箱执行系统。网关根据调用者的权限和任务范围决定哪些操作可以执行，沙箱限制获准操作能访问的资源。
+面向 Agent Runtime 的可插拔治理与安全执行网关（设计阶段）。核心目标是控制 Agent 的执行权限、生命周期与人工审批，在不牺牲安全约束的前提下减少不必要的审批。
 
-**当前进度**　项目设计阶段。[分模块实现计划](docs/plan/README.md) 附带可在本地运行的教学示例。完整网关和沙箱尚未实现。
+**当前进度**：V1 架构与实验协议提案；运行时代码尚未实现。已有三个离线教学示例。
 
-## 一次文件任务
+- [V1 设计入口与实施路线](docs/v1/README.md)
+- [系统架构、协议与状态机](docs/v1/architecture.md)
+- [接入自己的 Agent Loop](docs/v1/runtime-adapters.md)
+- [生命周期 Hooks](docs/v1/hooks.md)
+- [审批策略与人的注意力](docs/v1/approval-research.md)
+- [评测与验收](docs/v1/evaluation.md)
+- [技术调研与原项目学习资料索引](docs/v1/references.md)
 
-用户授权 Agent 读取 `input/orders.csv`，把汇总结果写入 `output/summary.md`。在这次任务中，网关按以下规则处理请求。
+## 第一个演示
 
-| Agent 请求 | 网关决策 | 预期行为 |
-| --- | --- | --- |
-| 读取指定的订单文件 | `allow` | 执行读取，记录结果 |
-| 覆盖已有的汇总报告 | `ask` | 展示改动，等待有权限的人批准。等待时保留原文件 |
-| 读取任务范围外的文件 | `deny` | 拒绝请求，执行器调用次数为零 |
+用户授权 Agent 读取指定订单文件并更新汇总报告：授权范围内的低风险读取可以自动进行；覆盖需要评审具体变更；任务范围外的读取被拒绝且无实际副作用；审批期间文件改变则旧批准失效。服务重启后仍可查询待审批请求，但不能重复执行已领取的写入。
 
-[设计草案](docs/design.md) 说明谁能审批、批准后如何执行，以及怎样验证工具实际做了什么。
+## 历史资料
 
-## 从哪里开始
+[原始设计](docs/design.md) · [PR #6 早期模块计划与教学示例](docs/plan/README.md) · [学习资料归档](archive/learning/)
 
-- [项目路线与模块分工](docs/plan/README.md) · [工具接口与接入](docs/plan/01-gateway.md) · [策略候选](docs/plan/02-policy.md)
-- [审批与并发](docs/plan/03-approval.md) · [Hooks 实验](docs/plan/04-hooks.md) · [Windows 沙箱入门](docs/plan/05-sandbox.md)
-- [执行、审计与恢复](docs/plan/06-runtime.md) · [评测与选型](docs/plan/07-evaluation.md)
-
-[旧学习资料归档](archive/learning/)
+旧计划保留为学习与设计演进记录；与 V1 冲突时以后者为准。沙箱是边界支撑而非本项目主要研究对象。
