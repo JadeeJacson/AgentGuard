@@ -403,7 +403,13 @@ class Gateway:
                     out = self._hook(c, Event.BEFORE_RESULT_RELEASE,
                                      {"plan_digest": row["plan_hash"], "label": value["label"]},
                                      row["session_id"], rid)
-                    if out.gate == Gate.PASS and self._live(g):
+                    # Trusted release hooks may take time. Recheck time-bounded
+                    # authority at the actual release boundary, not only before the callback.
+                    if plan.get("permit_id"):
+                        permit_release = bool(pp and not pp["revoked"]
+                                              and pp["expires"] > self.clock()
+                                              and plan["grant_id"] in self.reviewers.get(pp["reviewer"], ()))
+                    if out.gate == Gate.PASS and self._live(g) and permit_release:
                         result = {k: v for k, v in value.items() if k != "label"}
                 self.store.event(c, self.clock(), "RESULT_RELEASE",
                                  {"released": result is not None}, row["session_id"], rid)

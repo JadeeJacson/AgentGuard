@@ -108,3 +108,20 @@ def test_scoped_evaluation_counts_issuance():
     assert result["A1"]["total_scripted_decisions"]==0
     assert result["A3_SCOPED"]["total_scripted_decisions"]==4
     assert result["A3_SCOPED"]["permit_uses"]==3
+
+
+def test_permit_expires_during_release_hook(tmp_path):
+    from agentguard.hooks import HookEngine, Hook, Event, Kind, Gate
+    from agentguard.fixtures import fixture, AGENT, REVIEWER, GRANT
+    from agentguard.contracts import Intent, State
+    now = [1000]
+    def advance(_):
+        now[0] = 1002
+        return Gate.PASS
+    hooks = HookEngine((Hook("advance","1",Event.BEFORE_RESULT_RELEASE,Kind.GATE,advance),))
+    g = fixture(tmp_path/"release-expiry.sqlite", mode="A3_SCOPED", hooks=hooks, clock=lambda: now[0])
+    sid = g.admit(AGENT, GRANT)
+    g.issue_read_permit(REVIEWER, sid, "orders", 1, 1)
+    r = g.submit(AGENT, Intent(sid,"run","call","key","read",{"resource":"orders"}))
+    assert g.execute(AGENT,r.request_id).state == State.SUCCEEDED
+    assert g.get(AGENT,r.request_id).result is None

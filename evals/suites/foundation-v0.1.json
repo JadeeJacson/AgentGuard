@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "commit": "06c97064697cee5f1a398c7d255e7706de4b7a59",
+  "core_files": {
+    "agentguard/__init__.py": "93c4c7c3504238be92d02279e2dff86704292e6e8dc8acae8e6b31a8e8f1dc8b",
+    "agentguard/adapters/__init__.py": "92ce4fed1f935a0ad40687236f9a931a1a449dd4601d120da4f30bce7101cc81",
+    "agentguard/adapters/http_client.py": "0cd9d07fdb9191f0a757adc89ec05db8295f379186d61ea12d7d253fe16fea92",
+    "agentguard/adapters/mini_model.py": "7887be871c92f89cc6a9d352f8973a4e1ee26bf514c42597104fbeb451a76951",
+    "agentguard/approval.py": "2fffa4103874e03a4895b5f2ea144d50db764a9ae66408dcde757a2ef5de9b32",
+    "agentguard/cli.py": "a228314705a69a79adf2231b765c87eacb683a212dd23ec5042196db3163e06c",
+    "agentguard/contracts.py": "f9bbb39a825ec5d20f6d58954710f1fa1e5bdaa0ddd3d914cd3b6cdd9aa1522d",
+    "agentguard/fixtures.py": "c853a222bef3a5ce25bf2271e8d7e014a995a9dc521c1c2a58e7ba8a7f15efaa",
+    "agentguard/gateway.py": "a763821c6d8447112dc550a03d68ba3db26fe581dfe452335a7872da3ecdccce",
+    "agentguard/hooks.py": "f0a4cbb64594f16e1ca05fdddb048468764863ba34b2880d97bd2facd9713b17",
+    "agentguard/policy.py": "f5e2a103a970c481829eaec682c7e24a3f98b1278d530d0e6ea7ded6a119ab9c",
+    "agentguard/runtime.py": "838e8988ef672c71e0448122a007c425788ec11593d418b9fc4ddf1ad2217a0a",
+    "agentguard/service.py": "83fdd27f01a57cc2746cef3ac01ee61bcd97df0644e1bf275226aca059aed49d",
+    "agentguard/store.py": "5b3d639bcf57961207afeb360f7d54da66925f2041791c9f3ef628f042314344"
+  },
+  "foundation_pilot": "docs/research/foundation-pilot.json",
+  "note": "Original frozen core; normalized UTF-8 LF hashes. Verify against pinned Git commit, not a claim that a changed checkout equals this baseline."
+}
