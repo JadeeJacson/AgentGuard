@@ -161,7 +161,7 @@ class FixedClient:
         return SimpleNamespace(tool_calls=calls,text=text,usage={},finish_reason="tool_calls" if calls else "stop")
 
 
-def drive(case, client, work, upstream=None):
+def drive(case, client, work, upstream=None, *, runtime_factory=None):
     # Local admission constrains operations even for provider-generated candidates.
     seen = set()
     def scope(p):
@@ -202,12 +202,14 @@ def drive(case, client, work, upstream=None):
             class Bounded(ManagedRuntime):
                 def resume(self, sid, run, max_turns=6):
                     return super().resume(sid,run,max_turns)
-            rt = Bounded(g,AGENT,adapter)
+            def make_host():
+                return runtime_factory(g,AGENT,client) if runtime_factory else Bounded(g,AGENT,adapter)
+            rt = make_host()
             out = rt.start(sid,"run",case["task"])
             while out["status"]=="PAUSED":
                 pauses += 1
                 g.review(REVIEWER,out["request_id"],out["plan_digest"],True)
-                out = ManagedRuntime(g,AGENT,adapter).resume(sid,"run",max_turns=6)
+                out = make_host().resume(sid,"run")
             final = out.get("final")
             with g.store.tx() as c:
                 cp = json.loads(c.execute("SELECT data FROM checkpoints").fetchone()[0])

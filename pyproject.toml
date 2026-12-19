@@ -18,7 +18,7 @@ reviewer = ["httpx>=0.27,<1"]
 agentguard = "agentguard.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["agentguard*", "evals*"]
+include = ["agentguard*", "evals*", "guard_runtime*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
