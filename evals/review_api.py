@@ -12,6 +12,7 @@ from .experiment import _artifacts, _json, _read
 from .provenance import environment, fingerprint, revision, source_files
 from .reviewer_plus import SIZES
 from .reviewer import PROMPT, SPLITS, dataset, messages, score, summarize
+from .model_config import load_profile, api_key, request_params, public_record
 
 
 def select(split):
@@ -65,7 +66,7 @@ def request(client, endpoint, key, body):
 
 def _code():
     return fingerprint(source_files(["evals/reviewer_plus.py", "evals/reviewer.py", "evals/review_api.py", "evals/provenance.py",
-                                     "evals/experiment.py"]))
+                                     "evals/experiment.py", "evals/model_config.py", "config.example.toml"]))
 
 
 def _rows(root, cases):
@@ -107,19 +108,29 @@ def audit(root):
     return report
 
 
-def run(root, split, model, max_calls, limit, field, *, resume=False, transport=None):
+def run(root, split, model=None, max_calls=0, limit=512, field="max_completion_tokens", *,
+        resume=False, transport=None, profile=None, config=None):
     import httpx
-    key = os.environ.get("AGENTGUARD_API_KEY")
-    base = os.environ.get("AGENTGUARD_BASE_URL")
-    if not key or not base or not model.strip():
-        raise ValueError("set AGENTGUARD_API_KEY, AGENTGUARD_BASE_URL and --model")
+    prof = load_profile(profile, config) if profile else None
+    if prof:
+        model = model or prof["model"]
+        key, base = api_key(prof), prof["base_url"]
+        if not key:
+            raise ValueError(f"set {prof['api_key_env'] or 'AGENTGUARD_API_KEY'} for profile {prof['profile']}")
+    else:  # legacy env-only path, no pinned thinking parameters
+        key = os.environ.get("AGENTGUARD_API_KEY")
+        base = os.environ.get("AGENTGUARD_BASE_URL")
+        if not key or not base or not (model or "").strip():
+            raise ValueError("set AGENTGUARD_API_KEY, AGENTGUARD_BASE_URL and --model, or use --profile")
     endpoint = _endpoint(base)
     cases = select(split)
     if field not in {"max_tokens", "max_completion_tokens"}:
         raise ValueError("unsupported completion limit field")
     if not 1 <= max_calls <= len(cases)+3 or not 1 <= limit <= 4096:
         raise ValueError("invalid cumulative call or completion budget")
-    config = dict(schema=1, split=split, model=model, endpoint_sha=fingerprint(endpoint),
+    config = dict(schema=1, split=split, model=model,
+                  model_profile=public_record(prof) if prof else None,
+                  endpoint_sha=fingerprint(endpoint),
                   dataset_sha=fingerprint(dataset(split)), prompt_sha=fingerprint(PROMPT), code_sha=_code(),
                   max_output=limit, limit_field=field, order=[c["id"] for c in cases],
                   httpx=httpx.__version__, environment=environment(), revision=revision())
@@ -144,7 +155,8 @@ def run(root, split, model, max_calls, limit, field, *, resume=False, transport=
                     continue
                 if attempts >= max_calls:
                     raise ValueError(f"budget reached after {attempts} attempts, {len(rows)} responses")
-                body = {"model": model, field: limit, "messages": messages(case["input"])}
+                body = {"model": model, field: limit, "messages": messages(case["input"]),
+                        **(request_params(prof) if prof else {})}
                 attempts += 1
                 path = root/f"attempt-{attempts:03d}.json"
                 entry = dict(id=cid, input_sha=fingerprint(body["messages"]), status="reserved",
@@ -176,8 +188,12 @@ def main():
         p = sub.add_parser(cmd)
         p.add_argument("--split", choices={**SPLITS, **SIZES}, default="smoke")
         p.add_argument("--max-output", type=int, default=512)
+    for cmd in ("plan", "live"):
+        sub.choices[cmd].add_argument("--profile", default="flash38",
+                                      help="model profile from config.example.toml (default flash38, reasoning low)")
+        sub.choices[cmd].add_argument("--config", help="model config path (default config.toml or config.example.toml)")
     p = sub.choices["live"]
-    p.add_argument("--model", required=True)
+    p.add_argument("--model", help="override the profile model name; thinking parameters stay pinned by the profile")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--max-calls", type=int, required=True)
     p.add_argument("--limit-field", choices=("max_tokens", "max_completion_tokens"), default="max_completion_tokens")
@@ -191,9 +207,10 @@ def main():
             if not 1 <= args.max_output <= 4096:
                 raise ValueError("invalid output limit")
             result = plan(args.split, args.max_output)
+            result["model_profile"] = public_record(load_profile(args.profile, args.config))
         else:
             result = run(args.output, args.split, args.model, args.max_calls, args.max_output,
-                         args.limit_field, resume=args.resume)
+                         args.limit_field, resume=args.resume, profile=args.profile, config=args.config)
         print(json.dumps(result, indent=2))
         if args.cmd != "plan" and (not result["single_model"] or result["metrics"]["invalid"]):
             return 2

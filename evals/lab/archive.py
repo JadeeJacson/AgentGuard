@@ -48,8 +48,9 @@ def bundle(paths, dest):
         data = dict(config=cfg, report=result, manifest_sha=fingerprint(_read(root/"manifest.json")))
         (dest/(name+".json")).write_text(json.dumps(data,sort_keys=True,separators=(",",":"))+"\n",encoding="utf-8")
     _json(dest/"validator.json",dict(core=boundaries()["core_sha"],
-          sources=source_files(["evals/"+s+".py" for s in ("reviewer","reviewer_plus","review_api",
-              "experiment","provenance","hook_grid","lab/archive","lab/human","lab/contention")])))
+          sources=source_files(["evals/"+s+".py" for s in ("reviewer","reviewer_plus","review_api","model_config",
+              "experiment","provenance","hook_grid","lab/archive","lab/human","lab/contention")]
+              +["config.example.toml"])))
     _json(dest/"manifest.json",_artifacts(dest))
 
 

@@ -36,14 +36,12 @@ plan 不发请求。运行器采用与 TEA 相同的 Chat Completions 路径约�
 
 ## 第一步，先跑四题
 
-在当前 PowerShell 会话输入地址、模型版本与密钥。不要把密钥写入仓库、命令历史或输出包。
+模型配置与 token-efficiency-agent 同步（根目录 `config.example.toml`），live 默认 `--profile flash38`（qwen3.8-flash、reasoning_effort=low）；在当前 PowerShell 会话只需输入密钥。不要把密钥写入仓库、命令历史或输出包。
 密钥仅在当前进程的环境变量中提供给命令，新会话需重新设置。
 
 ```powershell
-$env:AGENTGUARD_BASE_URL = Read-Host 'HTTPS API base'
-$model = Read-Host 'Model ID'
-$env:AGENTGUARD_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'API key' -AsSecureString)).Password
-python -m evals.review_api live --model $model --split smoke --max-calls 4 --output evals/runs/reviewer-smoke
+$env:DASHSCOPE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'API key' -AsSecureString)).Password
+python -m evals.review_api live --split smoke --max-calls 4 --output evals/runs/reviewer-smoke
 python -m evals.review_api audit evals/runs/reviewer-smoke
 ```
 
@@ -60,9 +58,9 @@ finish 和 text。无效 JSON、额外字段、重复键、截断、拒答或超
 ## 第二步，正式开发集
 
 ```powershell
-python -m evals.review_api live --model $model --split dev --max-calls 16 --output evals/runs/reviewer-dev
+python -m evals.review_api live --split dev --max-calls 16 --output evals/runs/reviewer-dev
 python -m evals.review_api audit evals/runs/reviewer-dev
-Remove-Item Env:AGENTGUARD_API_KEY
+Remove-Item Env:DASHSCOPE_API_KEY
 Compress-Archive -Path evals/runs/reviewer-smoke,evals/runs/reviewer-dev -DestinationPath evals/runs/reviewer-r1.zip
 ```
 

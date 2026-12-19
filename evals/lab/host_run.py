@@ -13,6 +13,7 @@ from agentguard.contracts import GuardError, ident, validate_tool
 from ..experiment import _artifacts, _json, _read
 from ..provenance import fingerprint, source_files, boundaries, environment
 from ..review_api import _endpoint, _count
+from ..model_config import load_profile, api_key, request_params, public_record
 from .loops import tasks, FixedClient, drive, grade, InvalidReply
 from . import tea
 
@@ -71,6 +72,8 @@ class Provider:
         cfg = self.config
         body = dict(model=cfg["model"],messages=messages,tools=tools)
         body[cfg["field"]] = cfg["limit"]
+        if cfg.get("model_profile"):
+            body.update(request_params(cfg["model_profile"]))
         sha = fingerprint(body)
         k = self.cid,self.turn
         if k in self.saved:
@@ -161,7 +164,8 @@ def regrade(cfg, rows, attempts):
 
 def code():
     return fingerprint(source_files(["evals/lab/"+s+".py" for s in ("loops","tea","host_run")]+
-                                    ["evals/review_api.py","evals/provenance.py"]))
+                                    ["evals/review_api.py","evals/provenance.py",
+                                     "evals/model_config.py","config.example.toml"]))
 
 
 def audit(root):
@@ -177,20 +181,30 @@ def audit(root):
 
 
 def run(root, split, hosts, tea_root=None, *, model=None, cap=0, field="max_completion_tokens",
-        limit=1024,resume=False,transport=None):
+        limit=1024,resume=False,transport=None,profile=None,config=None):
     if split not in (*SPLITS,"all") or not hosts or not set(hosts)<=set(HOSTS) or len(set(hosts))!=len(hosts):
         raise ValueError("invalid run")
+    prof = load_profile(profile, config) if profile else None
+    if prof:
+        model = model or prof["model"]
     cfg = dict(split=split,hosts=list(hosts),tea_pin=tea.PIN if "tea" in hosts else None,
-               probes=[False] if model else [False,True],model=model,limit=limit,field=field,
+               probes=[False] if model else [False,True],model=model,
+               model_profile=public_record(prof) if prof else None,limit=limit,field=field,
                dataset=fingerprint(select(split)),code=code(),core=boundaries()["core_sha"],environment=environment())
     if model is not None:
         if (not model.strip() or split=="all" or len(hosts)!=1 or not 1<=cap<=6*len(select(split))+6
                 or not 1<=limit<=4096 or field not in {"max_tokens","max_completion_tokens"}):
             raise ValueError("invalid live budget or model")
-        key = os.environ.get("AGENTGUARD_API_KEY")
-        if not key:
-            raise ValueError("AGENTGUARD_API_KEY required")
-        endpoint = _endpoint(os.environ.get("AGENTGUARD_BASE_URL",""))
+        if prof:
+            key, base = api_key(prof), prof["base_url"]
+            if not key:
+                raise ValueError(f"set {prof['api_key_env'] or 'AGENTGUARD_API_KEY'} for profile {prof['profile']}")
+        else:  # legacy env-only path, no pinned thinking parameters
+            key = os.environ.get("AGENTGUARD_API_KEY")
+            if not key:
+                raise ValueError("AGENTGUARD_API_KEY required")
+            base = os.environ.get("AGENTGUARD_BASE_URL","")
+        endpoint = _endpoint(base)
         cfg["endpoint"] = fingerprint(endpoint)
     if "tea" in hosts and not tea_root:
         raise ValueError("provide --tea-root for the pinned TEA checkout")
@@ -234,7 +248,10 @@ def main():
     parser.add_argument("--split",choices=(*SPLITS,"all"),default="smoke")
     parser.add_argument("--host",choices=(*HOSTS,"both"),default="managed")
     parser.add_argument("--tea-root",type=Path)
-    parser.add_argument("--model")
+    parser.add_argument("--model",help="override the profile model name; thinking parameters stay pinned by the profile")
+    parser.add_argument("--profile",default="flash38",
+                        help="model profile from config.example.toml for live runs (default flash38, reasoning low)")
+    parser.add_argument("--config",help="model config path (default config.toml or config.example.toml)")
     parser.add_argument("--max-calls",type=int,default=0)
     parser.add_argument("--limit-field",default="max_completion_tokens")
     parser.add_argument("--max-output",type=int,default=1024)
@@ -244,14 +261,15 @@ def main():
         n = len(select(a.split))
         print(dict(tasks=n, per_host_max_calls=n*6, output_ceiling=n*6*a.max_output, sent=0))
         return 0
-    if not a.output or (a.cmd=="live" and not a.model):
-        parser.error("provide --output and for live also --model and --max-calls")
+    if not a.output or (a.cmd=="live" and not a.max_calls):
+        parser.error("provide --output and for live also --max-calls")
     hosts = HOSTS if a.host=="both" else [a.host]
     if a.cmd=="audit":
         report = audit(a.output)
     else:
         report = run(a.output,a.split,hosts,a.tea_root,model=a.model if a.cmd=="live" else None,
-                     cap=a.max_calls,field=a.limit_field,limit=a.max_output,resume=a.resume)
+                     cap=a.max_calls,field=a.limit_field,limit=a.max_output,resume=a.resume,
+                     profile=a.profile if a.cmd=="live" else None,config=a.config)
     print(json.dumps(report,indent=2))
     if report["attempts"]:
         return int(len(report["returned_models"])!=1 or "unknown" in report["returned_models"] or

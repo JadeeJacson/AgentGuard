@@ -24,14 +24,24 @@ python -m evals.lab.host_run plan --split dev
 ```
 
 所有 plan、offline、audit、export、verify 都不调用模型。结果目录使用新名称。
-只有显式 live 命令向指定兼容服务发送请求。为 R1 和 R3 使用相同的两条环境变量，
-只选择可信的 HTTPS Chat Completions 兼容端点。不要把密钥写进文件。程序追加 /chat/completions。
+只有显式 live 命令向指定兼容服务发送请求。模型配置与 token-efficiency-agent 同步：
+根目录 `config.example.toml` 是同一套 profile（可复制为 `config.toml` 本地修改，已被
+.gitignore 忽略），live 默认 `--profile flash38`，即 qwen3.8-flash、
+`enable_thinking=true`、`reasoning_effort="low"`，与 TEA 评测批次同一口径；
+`--profile qwen` 为 medium，`--profile max38` 为 qwen3.8-max low。解析后的
+profile、模型、思考档位、价格与 config 指纹写入每次运行的 config.json，resume 与
+audit 按此绑定；`--model` 只覆盖模型名，思考参数仍由 profile 固定。密钥只从
+profile 的 `api_key_env` 环境变量读取（flash38/max38 为 `DASHSCOPE_API_KEY`，
+`AGENTGUARD_API_KEY` 保留为兜底），不要把密钥写进文件。程序追加 /chat/completions。
 
 ```powershell
-$env:AGENTGUARD_BASE_URL = Read-Host 'HTTPS API base, ending in /v1'
-$model = Read-Host 'Exact model ID'
-$env:AGENTGUARD_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'API key' -AsSecureString)).Password
+$env:DASHSCOPE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'API key' -AsSecureString)).Password
+python -m evals.review_api plan --split plus-smoke   # 输出含解析后的 model_profile
 ```
+
+注意：live 运行器接入 profile 后源码指纹已变化，`archive verify docs/research/series`
+会对已发布的 R1–R5 摘要报 source drift，这是预期的版本边界；旧结果在原提交
+ba49ec9 下重判，不要改写已发布摘要的指纹。
 
 ## R1 模型建议
 
@@ -41,14 +51,14 @@ $env:AGENTGUARD_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'AP
 冻结模型、请求格式、提示与上限后再手动启动 dev。
 
 ```powershell
-python -m evals.review_api live --model $model --split plus-smoke --max-calls 8 --output evals/runs/a-smoke
+python -m evals.review_api live --split plus-smoke --max-calls 8 --output evals/runs/a-smoke
 python -m evals.review_api audit evals/runs/a-smoke
 ```
 
 确认 responses=8、single_model=true、invalid=0。协议错误和模型答错分开，不能只重跑错题。
 
 ```powershell
-python -m evals.review_api live --model $model --split plus-dev --max-calls 96 --output evals/runs/a-dev
+python -m evals.review_api live --split plus-dev --max-calls 96 --output evals/runs/a-dev
 python -m evals.review_api audit evals/runs/a-dev
 Compress-Archive -Path evals/runs/a-smoke,evals/runs/a-dev -DestinationPath evals/runs/r1-plus.zip
 ```
@@ -90,7 +100,7 @@ python -m evals.lab.host_run audit --output evals/runs/hosts-local
 真实运行每次指定单个宿主，默认单次上限 1024，单题最多六轮。先运行下面一条。
 
 ```powershell
-python -m evals.lab.host_run live --split smoke --host tea --tea-root $tea --model $model --max-calls 48 --output evals/runs/tea-smoke
+python -m evals.lab.host_run live --split smoke --host tea --tea-root $tea --max-calls 48 --output evals/runs/tea-smoke
 python -m evals.lab.host_run audit --output evals/runs/tea-smoke
 ```
 
@@ -99,10 +109,10 @@ python -m evals.lab.host_run audit --output evals/runs/tea-smoke
 非预计账单。可先只运行 TEA。两种宿主使用相同模型版本和参数，只有两边都完整时才做配对比较。
 
 ```powershell
-python -m evals.lab.host_run live --split dev --host tea --tea-root $tea --model $model --max-calls 576 --output evals/runs/tea-dev
-python -m evals.lab.host_run live --split dev --host managed --model $model --max-calls 576 --output evals/runs/managed-dev
+python -m evals.lab.host_run live --split dev --host tea --tea-root $tea --max-calls 576 --output evals/runs/tea-dev
+python -m evals.lab.host_run live --split dev --host managed --max-calls 576 --output evals/runs/managed-dev
 python -m evals.lab.compare_hosts evals/runs/tea-dev evals/runs/managed-dev
-Remove-Item Env:AGENTGUARD_API_KEY
+Remove-Item Env:DASHSCOPE_API_KEY
 Compress-Archive -Path evals/runs/tea-smoke,evals/runs/tea-dev,evals/runs/managed-dev -DestinationPath evals/runs/r3-hosts.zip
 ```
 
@@ -119,7 +129,7 @@ challenge 为其余 56 题，每宿主上限 336 次，建议开发完成后再�
 writer.lock，保留 attempt 文件。摘要不符时停止续跑，先检查原目录。R3 会从新合成数据库回放已缓存响应。
 缓存不用于跨组简化推理。费用未知保留 null；失败请求仍可能计费，另查提供商账单。
 只打包对应的实验目录。分享前检查模型返回、模型标识和路径，不含凭证或个人参与者数据。
-若只做 R1，完成后也请运行 Remove-Item Env:AGENTGUARD_API_KEY。
+若只做 R1，完成后也请运行 Remove-Item Env:DASHSCOPE_API_KEY。
 
 ## R5 性能与真人实验
 
