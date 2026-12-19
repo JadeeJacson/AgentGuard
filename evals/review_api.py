@@ -109,7 +109,7 @@ def audit(root):
 
 
 def run(root, split, model=None, max_calls=0, limit=512, field="max_completion_tokens", *,
-        resume=False, transport=None, profile=None, config=None):
+        resume=False, transport=None, profile=None, config=None, trust_env=False):
     import httpx
     prof = load_profile(profile, config) if profile else None
     if prof:
@@ -128,7 +128,7 @@ def run(root, split, model=None, max_calls=0, limit=512, field="max_completion_t
         raise ValueError("unsupported completion limit field")
     if not 1 <= max_calls <= len(cases)+3 or not 1 <= limit <= 4096:
         raise ValueError("invalid cumulative call or completion budget")
-    config = dict(schema=1, split=split, model=model,
+    config = dict(schema=1, split=split, model=model, trust_env=bool(trust_env),
                   model_profile=public_record(prof) if prof else None,
                   endpoint_sha=fingerprint(endpoint),
                   dataset_sha=fingerprint(dataset(split)), prompt_sha=fingerprint(PROMPT), code_sha=_code(),
@@ -148,7 +148,7 @@ def run(root, split, model=None, max_calls=0, limit=512, field="max_completion_t
     try:
         rows = _rows(root, cases)
         attempts = len(list(root.glob("attempt-*.json")))
-        with httpx.Client(transport=transport, follow_redirects=False, timeout=90, trust_env=False) as client:
+        with httpx.Client(transport=transport, follow_redirects=False, timeout=90, trust_env=trust_env) as client:
             for case in cases:
                 cid = case["id"]
                 if cid in rows:
@@ -197,6 +197,8 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--max-calls", type=int, required=True)
     p.add_argument("--limit-field", choices=("max_tokens", "max_completion_tokens"), default="max_completion_tokens")
+    p.add_argument("--trust-env", action="store_true",
+                   help="honour HTTP(S)_PROXY from the environment (default off so credentials never follow an ambient proxy)")
     p.add_argument("--resume", action="store_true")
     sub.add_parser("audit").add_argument("output", type=Path)
     args = parser.parse_args()
@@ -210,7 +212,7 @@ def main():
             result["model_profile"] = public_record(load_profile(args.profile, args.config))
         else:
             result = run(args.output, args.split, args.model, args.max_calls, args.max_output,
-                         args.limit_field, resume=args.resume, profile=args.profile, config=args.config)
+                         args.limit_field, resume=args.resume, profile=args.profile, config=args.config, trust_env=args.trust_env)
         print(json.dumps(result, indent=2))
         if args.cmd != "plan" and (not result["single_model"] or result["metrics"]["invalid"]):
             return 2

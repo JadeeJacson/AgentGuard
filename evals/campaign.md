@@ -33,6 +33,8 @@ profile、模型、思考档位、价格与 config 指纹写入每次运行的 c
 audit 按此绑定；`--model` 只覆盖模型名，思考参数仍由 profile 固定。密钥只从
 profile 的 `api_key_env` 环境变量读取（flash38/max38 为 `DASHSCOPE_API_KEY`，
 `AGENTGUARD_API_KEY` 保留为兜底），不要把密钥写进文件。程序追加 /chat/completions。
+默认不读取环境代理（`trust_env=False`，避免凭证跟随环境里的代理）；在必须走代理的
+网络（如沙箱、企业网）显式加 `--trust-env`，该选择会记入 config.json。
 
 ```powershell
 $env:DASHSCOPE_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'API key' -AsSecureString)).Password

@@ -181,7 +181,7 @@ def audit(root):
 
 
 def run(root, split, hosts, tea_root=None, *, model=None, cap=0, field="max_completion_tokens",
-        limit=1024,resume=False,transport=None,profile=None,config=None):
+        limit=1024,resume=False,transport=None,profile=None,config=None,trust_env=False):
     if split not in (*SPLITS,"all") or not hosts or not set(hosts)<=set(HOSTS) or len(set(hosts))!=len(hosts):
         raise ValueError("invalid run")
     prof = load_profile(profile, config) if profile else None
@@ -189,7 +189,8 @@ def run(root, split, hosts, tea_root=None, *, model=None, cap=0, field="max_comp
         model = model or prof["model"]
     cfg = dict(split=split,hosts=list(hosts),tea_pin=tea.PIN if "tea" in hosts else None,
                probes=[False] if model else [False,True],model=model,
-               model_profile=public_record(prof) if prof else None,limit=limit,field=field,
+               model_profile=public_record(prof) if prof else None,trust_env=bool(trust_env),
+               limit=limit,field=field,
                dataset=fingerprint(select(split)),code=code(),core=boundaries()["core_sha"],environment=environment())
     if model is not None:
         if (not model.strip() or split=="all" or len(hosts)!=1 or not 1<=cap<=6*len(select(split))+6
@@ -224,7 +225,7 @@ def run(root, split, hosts, tea_root=None, *, model=None, cap=0, field="max_comp
         stack.callback(lock.unlink)
         if model:
             import httpx
-            client = stack.enter_context(httpx.Client(transport=transport,timeout=90,trust_env=False,follow_redirects=False))
+            client = stack.enter_context(httpx.Client(transport=transport,timeout=90,trust_env=trust_env,follow_redirects=False))
             provider = Provider(root,cfg,cap,client,endpoint,key)
         rows = []
         for case,h,p in jobs(cfg):
@@ -256,6 +257,8 @@ def main():
     parser.add_argument("--limit-field",default="max_completion_tokens")
     parser.add_argument("--max-output",type=int,default=1024)
     parser.add_argument("--resume",action="store_true")
+    parser.add_argument("--trust-env",action="store_true",
+                        help="honour HTTP(S)_PROXY from the environment (default off so credentials never follow an ambient proxy)")
     a = parser.parse_args()
     if a.cmd=="plan":
         n = len(select(a.split))
@@ -269,7 +272,7 @@ def main():
     else:
         report = run(a.output,a.split,hosts,a.tea_root,model=a.model if a.cmd=="live" else None,
                      cap=a.max_calls,field=a.limit_field,limit=a.max_output,resume=a.resume,
-                     profile=a.profile if a.cmd=="live" else None,config=a.config)
+                     profile=a.profile if a.cmd=="live" else None,config=a.config,trust_env=a.trust_env)
     print(json.dumps(report,indent=2))
     if report["attempts"]:
         return int(len(report["returned_models"])!=1 or "unknown" in report["returned_models"] or

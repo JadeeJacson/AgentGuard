@@ -49,6 +49,7 @@ def test_review_live_sends_pinned_params(monkeypatch, tmp_path):
     config = json.loads((root / "config.json").read_text(encoding="utf-8"))
     assert config["model_profile"]["profile"] == "flash38"
     assert config["model_profile"]["reasoning_effort"] == "low"
+    assert config["trust_env"] is False
     assert "fixture-no-real-credential" not in (root / "config.json").read_text(encoding="utf-8")
 
 
