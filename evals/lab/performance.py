@@ -1,5 +1,8 @@
 """R5 local file-backed SQLite load harness. Never contacts a provider."""
 import argparse
+from collections import Counter
+from contextlib import nullcontext
+from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 import math
@@ -15,7 +18,7 @@ from agentguard.hooks import Hook, HookEngine, Kind, Gate, Event
 from ..experiment import _artifacts, _json, _read
 from ..provenance import boundaries, environment, fingerprint, source_files
 
-PROFILES = ("a1","gates4","gates16","manual","scoped")
+PROFILES = ("a1","gates4","gates16","manual","scoped","scoped_serial")
 SIZES = (128,8192)
 WORKERS = (1,4,8)
 
@@ -34,13 +37,16 @@ def bench(db, profile, size, workers, count, warmup=8):
     n = {"gates4":4, "gates16":16}.get(profile,0)
     hooks = HookEngine(tuple(Hook(f"check{i}", "1", Event.BEFORE_DISPATCH, Kind.GATE,
                                   lambda _:Gate.PASS,timeout_ms=10000) for i in range(n)))
-    mode = {"manual":"A0","scoped":"A3_SCOPED"}.get(profile, "A1")
+    scoped = profile.startswith("scoped")
+    mode = "A3_SCOPED" if scoped else ("A0" if profile=="manual" else "A1")
+    # A lab ablation for a single session and resource, not a distributed lock.
+    mutex = Lock() if profile=="scoped_serial" else nullcontext()
     g = fixture(db, mode=mode, hooks=hooks, clock=lambda:1000)
     payload = "x"*size
     g.store.edit_resource("orders",payload)
     sid = g.admit(AGENT,GRANT)
     issuance = []
-    if profile=="scoped":
+    if scoped:
         for i in range(0,count+warmup,20):
             begin = perf_counter_ns()
             g.issue_read_permit(REVIEWER,sid,"orders",min(count+warmup-i,20),600)
@@ -51,21 +57,25 @@ def bench(db, profile, size, workers, count, warmup=8):
         try:
             key = str(i)
             start = perf_counter_ns()
-            r = g.submit(AGENT,Intent(sid,"perf",key,key,"read",{"resource":"orders"}))
-            submitted = perf_counter_ns()
-            times["submit"] = submitted-start
-            if (r.state==State.PENDING) != (profile=="manual"):
-                raise ValueError("unexpected route")
-            if r.state==State.PENDING:
-                g.review(REVIEWER,r.request_id,r.plan_digest,True)
-                times["review"] = perf_counter_ns()-submitted
-            before = perf_counter_ns()
-            out = g.execute(AGENT,r.request_id)
-            claimed = perf_counter_ns()
+            with mutex:
+                entered = perf_counter_ns()
+                times["host_wait"] = entered-start
+                r = g.submit(AGENT,Intent(sid,"perf",key,key,"read",{"resource":"orders"}))
+                submitted = perf_counter_ns()
+                times["submit"] = submitted-entered
+                if (r.state==State.PENDING) != (profile=="manual"):
+                    raise ValueError("unexpected route")
+                if r.state==State.PENDING:
+                    g.review(REVIEWER,r.request_id,r.plan_digest,True)
+                    times["review"] = perf_counter_ns()-submitted
+                before = perf_counter_ns()
+                out = g.execute(AGENT,r.request_id)
+                claimed = perf_counter_ns()
             receipt = g.get(AGENT,r.request_id)
             end = perf_counter_ns()
             if out.state!=State.SUCCEEDED or receipt.result!={"content":payload}:
-                raise ValueError("verification failed")
+                return dict(error=out.reason if out.state!=State.SUCCEEDED else "RELEASE_MISMATCH",
+                            state=str(out.state), released=receipt.result is not None)
             times.update(execute=claimed-before, release=end-claimed, total=end-start)
             return dict(times=times)
         except Exception as exc:
@@ -80,7 +90,9 @@ def bench(db, profile, size, workers, count, warmup=8):
         facts = dict(effects=c.execute("SELECT count(*) FROM effects").fetchone()[0],
                      usages=c.execute("SELECT COALESCE(SUM(used),0) FROM permits").fetchone()[0],
                      approvals=c.execute("SELECT count(*) FROM approvals").fetchone()[0])
-    return dict(profile=profile,bytes=size,workers=workers,count=count,warmup=warmup,
+        facts["stale"] = c.execute("SELECT COUNT(*) FROM requests WHERE state='STALE'").fetchone()[0]
+        facts["stale_effects"] = c.execute("SELECT COUNT(*) FROM requests r JOIN effects e ON e.request_id=r.id WHERE r.state='STALE'").fetchone()[0]
+    return dict(profile=profile,bytes=size,workers=workers,count=count,warmup=warmup,warm=warm,
                 wall_ns=elapsed,cpu_ns=consumed,issuance=issuance,rows=rows,facts=facts,
                 warm_errors=sum("error" in r for r in warm))
 
@@ -88,11 +100,15 @@ def bench(db, profile, size, workers, count, warmup=8):
 def metrics(row):
     valid = [r["times"] for r in row["rows"] if "times" in r]
     total = row["count"] + row["warmup"]
-    expected = dict(effects=total, usages=total if row["profile"]=="scoped" else 0,
+    expected = dict(stale=0,stale_effects=0,effects=total, usages=total if row["profile"].startswith("scoped") else 0,
                     approvals=total if row["profile"]=="manual" else 0)
     latencies = {k:percentiles([r[k] for r in valid if k in r])
-                 for k in ("submit","review","execute","release","total")}
-    return dict(ok=row["facts"]==expected and not row["warm_errors"] and len(valid)==row["count"]==len(row["rows"]),
+                 for k in ("submit","review","execute","release","total","host_wait")}
+    failures = [r for r in row["rows"]+row["warm"] if "error" in r]
+    return dict(facts=row["facts"], warm_errors=row["warm_errors"],
+                failure_reasons=dict(Counter(r["error"] for r in failures)),
+                failed_releases=sum(r.get("released",False) for r in failures),
+                ok=row["facts"]==expected and not row["warm_errors"] and len(valid)==row["count"]==len(row["rows"]),
                 profile=row["profile"],bytes=row["bytes"],workers=row["workers"],valid=len(valid),
                 errors=row["count"]-len(valid), throughput=round(len(valid)*1e9/row["wall_ns"],2),
                 cpu_ms=round(row["cpu_ns"]/1e6,3),issue_ms=percentiles(row["issuance"]),latency_ms=latencies)

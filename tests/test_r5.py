@@ -51,3 +51,10 @@ def test_real_performance_accounting(tmp_path):
     data["facts"]["effects"]=0
     assert not metrics(data)["ok"]
     assert percentiles([1_000_000]*19)==dict(p50=1,p95=None,p99=None)
+
+
+def test_two_valid_permits_single_frozen_binding():
+    from evals.lab.contention import run
+    result = run(4,1)
+    assert result["first"]==1 and result["spare"]==result["stale"]==3
+    assert result["stale_effects"]==0 and result["used"]==4
