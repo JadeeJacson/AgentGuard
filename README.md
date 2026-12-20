@@ -1,5 +1,7 @@
 # AgentGuard
 
+**2026-12-20** · [ManagedRuntime V2、Hooks 计时与 R5.1](docs/research/next.md) · [R3.1 / R1.1 运行指南](evals/next/README.md) · [个人实验设计](docs/research/solo-study-design.md)
+
 **R1–R5** · [实验报告](docs/research/series.md) · [复现、API 与真人实验](evals/campaign.md) · [ADR](docs/adr/README.md)
 
 扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。

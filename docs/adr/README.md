@@ -20,3 +20,6 @@
 | [0013](0013-two-hosts.md) | R3 固定 TEA 与受管宿主双轨实验 |
 | [0014](0014-factorial.md) | R4 任务配额、因子交互和预检 |
 | [0015](0015-human-and-latency.md) | R5 真人研究、并发与延迟 |
+| [0016](0016-managed-v2.md) | 受管宿主候选 V2 与基线兼容 |
+| [0017](0017-context-and-evidence.md) | R3.1 上下文单因素和 R1.1 可信证据 |
+| [0018](0018-permit-contention.md) | R5.1 计划冻结、许可占用与恢复 |
