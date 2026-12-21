@@ -1,12 +1,14 @@
 # 基础实现进度与实际验收
 
+**v0.2 研究预览** · [版本边界](adr/0019-freeze.md) · [第二批实测与逐题对照](research/live-20261220/README.md)
+
 **2026-12-20** · [ManagedRuntime V2、Hooks 计时与 R5.1](../docs/research/next.md) · [R3.1 / R1.1 运行指南](../evals/next/README.md) · [个人实验设计](../docs/research/solo-study-design.md)
 
 **R1–R5** · [实验报告](../docs/research/series.md) · [复现、API 与真人实验](../evals/campaign.md) · [ADR](../docs/adr/README.md)
 
-扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。两批模型实验已归档，单人实验仅完成设计。下方保留基础版本说明。
 
-[R1 更新](research/round1.md) 已完成 v0.1.2 复核、Hook 顺序与多步许可实验。[模型建议评测](../evals/reviewer-guide.md) 已准备，尚未调用真实 API。下文保留早期阶段记录。
+[R1 更新](research/round1.md) 已完成 基础阶段 0.1.2 复核、Hook 顺序与多步许可实验。[模型建议评测](../evals/reviewer-guide.md) 曾用于首批模型实验。下文保留早期阶段记录。
 
 日期：2026-12-19。此文区分目标设计和已经实际执行的验证。
 
