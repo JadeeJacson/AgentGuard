@@ -15,6 +15,8 @@ DEFAULT_LIMITS = Limits()
 
 def _compile(admin, contract, rules, version):
     # Preserve transform-before-gate order, including trusted admin transforms.
+    byte_limit = min((value for op, value in rules if op == "max_bytes"), default=None)
+
     def intent(p):
         args = p["args"]
         target = args["resource"]
@@ -33,9 +35,7 @@ def _compile(admin, contract, rules, version):
             and digest(args["content"]) != contract.expected_digest
         ):
             return Gate.DENY
-        if any(
-            len(args["content"].encode()) > v for op, v in rules if op == "max_bytes"
-        ):
+        if byte_limit is not None and len(args["content"].encode()) > byte_limit:
             return Gate.DENY
         return Gate.PASS
 
@@ -44,13 +44,13 @@ def _compile(admin, contract, rules, version):
             return Gate.DENY
         return Gate.PASS
 
-    return HookEngine(
-        (
-            *admin._hooks,
-            Hook("task.intent", version, Event.TOOL_INTENT, Kind.GATE, intent),
-            Hook("task.stop", version, Event.BEFORE_STOP, Kind.GATE, stop),
-        )
-    )
+    hooks = [
+        *admin._hooks,
+        Hook("task.intent", version, Event.TOOL_INTENT, Kind.GATE, intent),
+    ]
+    if ("nonempty", None) in rules:
+        hooks.append(Hook("task.stop", version, Event.BEFORE_STOP, Kind.GATE, stop))
+    return HookEngine(tuple(hooks))
 
 
 def _effects(c, sid, run):

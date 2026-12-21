@@ -84,10 +84,8 @@ def parse(raw, contract):
     return tuple(rules)
 
 
-def propose(gateway, actor, sid, run, task, contract, planner):
-    if planner is None:
-        return "[]"
-    messages = [
+def planner_messages(task, contract):
+    return [
         dict(role="system", content=PROMPT),
         dict(
             role="user",
@@ -96,6 +94,12 @@ def propose(gateway, actor, sid, run, task, contract, planner):
             ),
         ),
     ]
+
+
+def propose(gateway, actor, sid, run, task, contract, planner):
+    if planner is None:
+        return "[]"
+    messages = planner_messages(task, contract)
 
     def check(event, **fields):
         out = gateway.lifecycle(

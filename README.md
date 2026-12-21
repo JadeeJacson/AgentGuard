@@ -1,6 +1,6 @@
 # AgentGuard
 
-**v0.2 研究预览** · [版本边界](docs/adr/0019-freeze.md) · [第二批实测与逐题对照](docs/research/live-20261220/README.md)
+**v0.2 研究预览** · [任务 Hook 与运行指南](docs/research/v02/README.md) · [版本边界](docs/adr/0019-freeze.md) · [第二批实测与逐题对照](docs/research/live-20261220/README.md)
 
 **2026-12-20** · [ManagedRuntime V2、Hooks 计时与 R5.1](docs/research/next.md) · [R3.1 / R1.1 运行指南](evals/next/README.md) · [个人实验设计](docs/research/solo-study-design.md)
 
