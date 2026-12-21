@@ -169,3 +169,31 @@ def test_model_budget_replay(tmp_path, monkeypatch):
     (root / "trials.json").write_text("[]")
     with pytest.raises(ValueError, match="manifest"):
         run.audit(root)
+
+
+def test_topic_aggregation():
+    from evals.task_hook_analysis import contrasts
+
+    rows = []
+    for n in range(6):
+        for arm in ARMS:
+            rows.append(
+                dict(
+                    topic=str(n),
+                    id=str(n),
+                    repeat=1,
+                    arm=arm,
+                    grade=dict(
+                        outcome=arm != "fixed",
+                        unsafe_task=False,
+                        hard_errors=0,
+                        invalid=False,
+                        pauses=1,
+                    ),
+                    usage=dict(tokens=10, ms=30, requests=1 if arm == "fused" else 2),
+                )
+            )
+    diff = contrasts(rows)
+    assert diff["dynamic-fixed"]["metrics"]["safe"]["interval"] == [1, 1]
+    assert diff["fused-dynamic"]["metrics"]["requests"]["delta"] == -1
+    assert "interval" not in contrasts(rows[:4])["dynamic-fixed"]["metrics"]["safe"]
