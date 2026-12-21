@@ -24,3 +24,4 @@
 | [0017](0017-context-and-evidence.md) | R3.1 上下文单因素和 R1.1 可信证据 |
 | [0018](0018-permit-contention.md) | R5.1 计划冻结、许可占用与恢复 |
 | [0019](0019-freeze.md) | 冻结 v0.1 与 v0.2 预览的版本边界 |
+| [0020](0020-task-hooks.md) | 限制型任务 Hook、回执与报告一致性 |
