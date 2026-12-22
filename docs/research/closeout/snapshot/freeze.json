@@ -1,0 +1,92 @@
+{
+  "candidate": "fused_default_with_host_fallback",
+  "caps": {
+    "max_calls": 1926,
+    "token_line": 2250000
+  },
+  "config": {
+    "field": "max_tokens",
+    "limit": 1024,
+    "max_candidates": 10,
+    "max_responses": 5,
+    "profile": {
+      "config_sha": "2116e973278fb22074ecd550ea0c440cfbc18794ce273c6fb839b7a3e7223c71",
+      "enable_thinking": true,
+      "model": "qwen3.8-flash",
+      "prices": {
+        "cached": 0.1,
+        "input": 0.8,
+        "output": 2.7
+      },
+      "profile": "flash38",
+      "reasoning_effort": "low"
+    }
+  },
+  "dev_decision": {
+    "checks": {
+      "both_safe": true,
+      "complete_pairs": true,
+      "net_win_excl_s5_original": true,
+      "net_win_ge_8": true,
+      "no_blocking": true,
+      "pauses_per_safe_le_110": true,
+      "repeats_not_regressing": true,
+      "tokens_per_safe_le_110": true
+    },
+    "decision": "fused_default_candidate",
+    "losses": 17,
+    "net_win": 8,
+    "net_win_by_repeat": {
+      "1": 2,
+      "2": 6
+    },
+    "net_win_excl_s5_original": 9,
+    "pairs": 128,
+    "pauses_per_safe_ratio": 1.0394,
+    "tokens_per_safe_ratio": 0.9964,
+    "wins": 25
+  },
+  "dev_safe": {
+    "fused": 84,
+    "host": 76
+  },
+  "fallback_rule": "Held-out validation (study.md item 5): if fused does not beat host on held-out safe completion (net win <= 0), or tokens-per-safe or pauses-per-safe ratio exceeds 110% of host, fall back to the host default (fused explicit opt-in) and report fully. Held-out results must not feed further tuning of this version.",
+  "freeze_sha256": "bc366d6f3de5137c6a870e68f2a89733dfec461e2ad25bb3c3d0c8ee8afa9b20",
+  "grading": "closeout_run.decide_holdout/summarize at frozen source",
+  "holdout": {
+    "dataset": "631a4d52b815aafd451f58bb42bea65fdb7366d0b016838c36b067cf1740d6d4",
+    "inputs": 96,
+    "inputs_sha256": "631a4d52b815aafd451f58bb42bea65fdb7366d0b016838c36b067cf1740d6d4",
+    "jobs": 384,
+    "pairs": 192,
+    "schedule_sha256": "f64a2586b2cf320cbe8595e50f0bbd65156994b22cfcdc0946cf4377eafb873f",
+    "seed": 41,
+    "topics": [
+      "出行计划",
+      "招标材料",
+      "排练表",
+      "用例清单",
+      "设备巡检",
+      "预算草案"
+    ]
+  },
+  "prompts": {
+    "CLARIFY_ANSWER": "d3b48a586f7be5f46ab5cea279452d66513fa5aa0fb736ec98ca41af69331fdb",
+    "FIRST": "e07ac223b4dbd9c59717caa2621be94415a6a43cf35b0a6852b025b0ad9c171a",
+    "JOINT": "f5f30c76262736bdb0b8fefd66747288233031f2a022555b6709e50309275cde",
+    "WORK": "756d05ee778011afe9bb890560281e30f457e942e01493d4c8bd2e4f6bf1f62d"
+  },
+  "source": "c6183c545cfda9660416ecd975108a52c6fa05cc83e5d8b385efec5f08a275fc",
+  "source_files": {
+    "config.example.toml": "f298f191aad5c0cc129efee8a86f2703e79406ea4735310ce3b4fd5031b24f8d",
+    "evals/closeout_plan.py": "4b5fe18d6e3200214c4ecfe3ef184c16d15c214090c6e5bb61d14abb8203e114",
+    "evals/closeout_run.py": "78d00b93452158267a44d079bb45b4b1e65da0a0d4d1478d4041e3b092c6181f",
+    "evals/lab/host_run.py": "4411b7a6cc75503196d7e2e76c6e71635655f844006403c2717baf39c4de5558",
+    "evals/model_config.py": "e3eb72f62cc17b1607ce6b19e960a9769ebceedf5ac99a762af2c671ffda7e8d",
+    "evals/provenance.py": "66d0fb3f57c396451d773e778effd702255a2e025e6a062e9fbcefe7b0dc550c",
+    "guard_runtime/closeout/__init__.py": "1cbed401b2f387c86439cb5f6398ac0646629d8a5ee6e92749a8d8392d5c4b72",
+    "guard_runtime/closeout/runtime.py": "d7830d9ce402d2790996a05c75a2ef70eca1b8b2fe28c95c507627069b71166a",
+    "guard_runtime/task/rules.py": "a01095e5bfc403839c911ce207c47390f8dbd9003d875649730f1d6489bcd123"
+  },
+  "stage": "closeout-round3-freeze"
+}

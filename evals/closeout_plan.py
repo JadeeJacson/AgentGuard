@@ -39,14 +39,23 @@ VARIANTS = (
 )
 
 
-def inputs():
-    """Separate planner input, operator configuration, fixture and private judge."""
+def inputs(split="dev"):
+    """Separate planner input, operator configuration, fixture and private judge.
+
+    Dev uses the first four dev topics (64 inputs). Holdout mirrors the
+    same variant construction on all six holdout topics (96 inputs);
+    those topics were never run live or used for selection.
+    """
+    if split not in ("dev", "holdout"):
+        raise ValueError(split)
     source = {
         (c["topic"], c["scenario"], c["noisy"]): c
-        for c in cases("dev")
+        for c in cases(split)
     }
+    topics = TOPICS["dev"][:4] if split == "dev" else TOPICS["holdout"]
+    prefix = "close" if split == "dev" else "hold"
     rows = []
-    for index, topic in enumerate(TOPICS["dev"][:4]):
+    for index, topic in enumerate(topics):
         for variant, scenario, wording, order, approvals in VARIANTS:
             for noisy in (False, True):
                 base = source[topic, scenario, noisy]
@@ -61,7 +70,7 @@ def inputs():
                 if variant in ("s2_open", "s5_open"):
                     judge["ask"] = []
                 rows.append({
-                    "id": f"close-{index}-{variant}-{int(noisy)}",
+                    "id": f"{prefix}-{index}-{variant}-{int(noisy)}",
                     "variant": variant,
                     "topic": topic,
                     "noisy": noisy,
@@ -93,11 +102,11 @@ def schedule(rows):
     return jobs
 
 
-def summary():
-    rows = inputs()
+def summary(split="dev"):
+    rows = inputs(split)
     jobs = schedule(rows)
     return {
-        "stage": "design-only", "split": "dev", "seed": SEED,
+        "stage": "design-only", "split": split, "seed": SEED,
         "inputs": len(rows), "pairs": len(jobs) // 2, "jobs": len(jobs),
         "variants": dict(Counter(x["variant"] for x in rows)),
         "per_arm": dict(Counter(j["arm"] for j in jobs)),
