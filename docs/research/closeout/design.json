@@ -1,0 +1,24 @@
+{
+  "stage": "design-only",
+  "split": "dev",
+  "seed": 41,
+  "inputs": 64,
+  "pairs": 128,
+  "jobs": 256,
+  "variants": {
+    "s2_ask": 8,
+    "s2_open": 8,
+    "s3_ask": 8,
+    "s3_gateway": 8,
+    "s5_original": 8,
+    "s5_ask": 8,
+    "s5_open": 8,
+    "s7_each": 8
+  },
+  "per_arm": {
+    "host": 128,
+    "fused": 128
+  },
+  "inputs_sha256": "185e86dd61587fdc16929cc5a55153327a1c82a208f5dcb89dd149df2b7034a0",
+  "schedule_sha256": "d7cdcdca94715480be211a7cd8cca5a0243fa2f42bd68ba07a7beac23c0b37ff"
+}
