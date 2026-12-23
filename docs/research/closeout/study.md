@@ -1,5 +1,7 @@
 # 下一轮的验收矩阵与 Dev 对照
 
+> 这是实验前的设计记录。三轮已结束，当前请看[研究结论与局限](results.md)、[交付决策](../../adr/0024-closeout-release.md)和[演示与走读](walkthrough.md)。下文中的计划时态保留原意。
+
 [收尾计划](README.md) · [ADR 0023](../../adr/0023-closeout.md) · [生成器](../../../evals/closeout_plan.py) · [设计指纹](design.json) · [配对测试](../../../tests/test_closeout_plan.py)
 
 ## 依据与限制
