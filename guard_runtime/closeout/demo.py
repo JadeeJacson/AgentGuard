@@ -117,7 +117,7 @@ def run_demo(approve=True):
         rt = open_run(path)
         pending = rt.resume()
         check(pending == initial, "checkpoint mismatch")
-        preview = rt.gateway.preview(REVIEWER, pending["request_id"])
+        preview = rt.preview(REVIEWER)
         check(
             preview["plan"]["args"]["resource"] == "archive"
             and preview["receipt"].plan_digest == initial["plan_digest"],
@@ -126,14 +126,18 @@ def run_demo(approve=True):
         print("1  临时规则限制写入 32 字节。宿主拒绝额外读取 extra，已读 current。")
         print("2  进程重启后仍等待 archive 审批。此时读取效果为 1 条。")
         print("   request", pending["request_id"], " plan", pending["plan_digest"][:16])
-        result = rt.review(REVIEWER, approve)
+        result = rt.review(
+            REVIEWER, approve, request_id=pending["request_id"], plan_digest=pending["plan_digest"]
+        )
         if approve:
             check(result["status"] == "PAUSED", "missing independent write review")
-            preview = rt.gateway.preview(REVIEWER, result["request_id"])
+            preview = rt.preview(REVIEWER)
             change = preview["plan"]["args"]
             check(change == {"resource": "report", "content": "June|May"}, "wrong write")
             print("3  已批准读取。写入仍需单独审批，report 将从 draft 改为 June|May。")
-            result = rt.review(REVIEWER, True)
+            result = rt.review(
+                REVIEWER, True, request_id=result["request_id"], plan_digest=result["plan_digest"]
+            )
         else:
             check(result["reason"] == "REJECTED", "rejection must stop the run")
             print("3  审查者拒绝读取。任务停止。")

@@ -107,7 +107,9 @@ class Env:
         pauses = 0
         while result["status"] == "PAUSED":
             pauses += 1
-            result = rt.review(REVIEWER, approve)
+            result = rt.review(
+                REVIEWER, approve, request_id=result["request_id"], plan_digest=result["plan_digest"]
+            )
             rt = self.driver(contract, client, planner, run)
         return rt, result, pauses
 
@@ -329,8 +331,11 @@ def test_07_reject(env):
         reads=("current",), review_reads=("current",), output="report", reviewer=REVIEWER.id
     )
     rt = env.driver(contract, Script(read("current"), write("x"), "x"))
-    assert rt.start()["status"] == "PAUSED"
-    result = rt.review(REVIEWER, False)
+    paused = rt.start()
+    assert paused["status"] == "PAUSED"
+    result = rt.review(
+        REVIEWER, False, request_id=paused["request_id"], plan_digest=paused["plan_digest"]
+    )
     assert result["status"] == "STOPPED" and result["reason"] == "REJECTED"
     assert env.effects() == []
     assert env.driver(contract, rt.client).resume()["status"] == "STOPPED"
@@ -383,7 +388,9 @@ def test_08_wrong_reviewer_and_digest(env):
     rt = env.driver(contract, Script(read("current"), write("x"), "x"))
     p = rt.start()
     with pytest.raises(GuardError, match="REVIEWER_MISMATCH"):
-        rt.review(OTHER_REVIEWER, True)
+        rt.review(
+            OTHER_REVIEWER, True, request_id=p["request_id"], plan_digest=p["plan_digest"]
+        )
     with pytest.raises(GuardError, match="PLAN_DIGEST"):
         rt.gateway.review(REVIEWER, p["request_id"], "0" * 64, True)
     assert env.effects() == []
@@ -592,7 +599,8 @@ def test_14_all_reject_is_not_delivery(env):
 
 def test_source_edit_between_preflight_and_write_transaction(env, monkeypatch):
     rt = env.driver(BASIC, Script(read("current"), write("done"), "done"))
-    assert rt.start()["status"] == "PAUSED"
+    paused = rt.start()
+    assert paused["status"] == "PAUSED"
     execute = rt.gateway.execute
 
     def edit_then_execute(actor, rid):
@@ -600,7 +608,9 @@ def test_source_edit_between_preflight_and_write_transaction(env, monkeypatch):
         return execute(actor, rid)
 
     monkeypatch.setattr(rt.gateway, "execute", edit_then_execute)
-    out = rt.review(REVIEWER, True)
+    out = rt.review(
+        REVIEWER, True, request_id=paused["request_id"], plan_digest=paused["plan_digest"]
+    )
     assert out["reason"] == "SOURCE_CHANGED" and out["status"] == "STOPPED"
     assert env.resource("report")["version"] == 1
     assert rt.report()["write_effects"] == 0
@@ -636,3 +646,65 @@ def test_clarification_survives_reconstruction_and_does_not_approve(env):
 
     out = env.driver(contract, Client()).clarify_reply(waiting["clarify_id"], "plain text")
     assert out["status"] == "PAUSED" and not env.effects()
+
+
+@pytest.mark.parametrize("delayed_verdict", [True, False])
+def test_delayed_read_decision_cannot_target_write_after_resume(env, delayed_verdict):
+    contract = CloseoutContract(
+        reads=("current",), review_reads=("current",), output="report", reviewer=REVIEWER.id
+    )
+    client = Script(read("current"), write("done"), "done")
+    rt = env.driver(contract, client)
+    rt.start()
+    read_ticket = rt.preview(REVIEWER)["receipt"]
+    pending = rt.review(
+        REVIEWER, True, request_id=read_ticket.request_id, plan_digest=read_ticket.plan_digest
+    )
+    assert pending["status"] == "PAUSED"
+    rt = env.driver(contract, client)
+    with pytest.raises(GuardError, match="REQUEST_ID_MISMATCH"):
+        rt.review(
+            REVIEWER, delayed_verdict,
+            request_id=read_ticket.request_id, plan_digest=read_ticket.plan_digest,
+        )
+    assert rt.resume() == pending
+    assert rt.report()["approvals"] == 1
+    assert rt.report()["write_effects"] == 0
+    view = rt.preview(REVIEWER)
+    assert view["plan"]["tool"] == "write"
+    ticket = view["receipt"]
+    result = rt.review(
+        REVIEWER, True, request_id=ticket.request_id, plan_digest=ticket.plan_digest
+    )
+    assert result["status"] == "DONE"
+    assert env.driver(contract, client).report()["write_effects"] == 1
+
+
+def test_review_requires_matching_preview_fields(env):
+    rt = env.driver(BASIC, Script(read("current"), write("done"), "done"))
+    paused = rt.start()
+    with pytest.raises(TypeError):
+        rt.review(REVIEWER, True)
+    with pytest.raises(GuardError, match="PLAN_DIGEST_MISMATCH"):
+        rt.review(REVIEWER, True, request_id=paused["request_id"], plan_digest="bad")
+    with pytest.raises(GuardError, match="INVALID_VERDICT"):
+        rt.review(
+            REVIEWER, "false", request_id=paused["request_id"], plan_digest=paused["plan_digest"]
+        )
+    assert rt.resume() == paused
+    assert rt.report()["approvals"] == 0
+    assert rt.report()["write_effects"] == 0
+
+
+def test_preview_enforces_contract_reviewer_and_pause(env):
+    contract = CloseoutContract(reads=("current",), output="report", reviewer=REVIEWER.id)
+    rt = env.driver(contract, Script(read("current"), write("done"), "done"))
+    with pytest.raises(GuardError, match="NOT_PAUSED"):
+        rt.preview(REVIEWER)
+    paused = rt.start()
+    with pytest.raises(GuardError, match="REVIEWER_MISMATCH"):
+        rt.preview(OTHER_REVIEWER)
+    assert rt.preview(REVIEWER)["receipt"].request_id == paused["request_id"]
+    rt.cancel()
+    with pytest.raises(GuardError, match="NOT_PAUSED"):
+        rt.preview(REVIEWER)
