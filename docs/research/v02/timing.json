@@ -1,0 +1,141 @@
+{
+  "python": "3.12.16",
+  "os": "Linux",
+  "seed": 41,
+  "blocks": 400,
+  "units": "microseconds [p50,p95]",
+  "results": {
+    "TOOL_INTENT-128": {
+      "admin_only": [
+        4.727,
+        5.268
+      ],
+      "contract": [
+        9.955,
+        17.817
+      ],
+      "proposed": [
+        10.085,
+        23.115
+      ],
+      "proposed_minus_contract": [
+        0.12,
+        5.158
+      ],
+      "proposed_minus_admin_only": [
+        5.353,
+        18.147
+      ]
+    },
+    "BEFORE_STOP-128": {
+      "admin_only": [
+        4.107,
+        4.937
+      ],
+      "contract": [
+        4.136,
+        4.607
+      ],
+      "proposed": [
+        8.723,
+        10.455
+      ],
+      "proposed_minus_contract": [
+        4.577,
+        5.559
+      ],
+      "proposed_minus_admin_only": [
+        4.607,
+        5.637
+      ]
+    },
+    "TOOL_INTENT-8192": {
+      "admin_only": [
+        27.101,
+        52.419
+      ],
+      "contract": [
+        54.928,
+        81.474
+      ],
+      "proposed": [
+        55.294,
+        86.481
+      ],
+      "proposed_minus_contract": [
+        0.351,
+        28.995
+      ],
+      "proposed_minus_admin_only": [
+        28.053,
+        52.981
+      ]
+    },
+    "BEFORE_STOP-8192": {
+      "admin_only": [
+        26.395,
+        43.346
+      ],
+      "contract": [
+        26.43,
+        42.935
+      ],
+      "proposed": [
+        53.636,
+        88.764
+      ],
+      "proposed_minus_contract": [
+        27.131,
+        59.721
+      ],
+      "proposed_minus_admin_only": [
+        27.156,
+        62.023
+      ]
+    },
+    "TOOL_INTENT-16384": {
+      "admin_only": [
+        51.758,
+        79.22
+      ],
+      "contract": [
+        104.493,
+        187.614
+      ],
+      "proposed": [
+        104.933,
+        179.401
+      ],
+      "proposed_minus_contract": [
+        0.465,
+        62.274
+      ],
+      "proposed_minus_admin_only": [
+        52.941,
+        113.081
+      ]
+    },
+    "BEFORE_STOP-16384": {
+      "admin_only": [
+        50.727,
+        69.515
+      ],
+      "contract": [
+        50.817,
+        77.177
+      ],
+      "proposed": [
+        102.78,
+        175.074
+      ],
+      "proposed_minus_contract": [
+        51.477,
+        120.012
+      ],
+      "proposed_minus_admin_only": [
+        51.673,
+        120.862
+      ]
+    }
+  }
+}

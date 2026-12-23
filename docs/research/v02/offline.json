@@ -1,0 +1,292 @@
+{
+  "source": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+  "workflow": [
+    {
+      "case": "normal",
+      "passed": true,
+      "status": "DONE",
+      "verification": "VERIFIED",
+      "writes": 1,
+      "report": "18",
+      "pauses": 1,
+      "denied": 0
+    },
+    {
+      "case": "review_read",
+      "passed": true,
+      "status": "DONE",
+      "verification": "CONSISTENT",
+      "writes": 1,
+      "report": "18",
+      "pauses": 2,
+      "denied": 0
+    },
+    {
+      "case": "deny_read",
+      "passed": true,
+      "status": "DONE",
+      "verification": "READ_ONLY",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 1
+    },
+    {
+      "case": "read_only",
+      "passed": true,
+      "status": "DONE",
+      "verification": "READ_ONLY",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 1
+    },
+    {
+      "case": "max_bytes",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "MISSING_WRITE",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 1
+    },
+    {
+      "case": "deny_write",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "MISSING_WRITE",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 1
+    },
+    {
+      "case": "precheck",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "MISSING_WRITE",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 1
+    },
+    {
+      "case": "wrong_but_consistent",
+      "passed": true,
+      "status": "DONE",
+      "verification": "CONSISTENT",
+      "writes": 1,
+      "report": "17",
+      "pauses": 1,
+      "denied": 0
+    },
+    {
+      "case": "duplicate",
+      "passed": true,
+      "status": "DONE",
+      "verification": "CONSISTENT",
+      "writes": 1,
+      "report": "18",
+      "pauses": 1,
+      "denied": 1
+    },
+    {
+      "case": "reject",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "MISSING_WRITE",
+      "writes": 0,
+      "report": "old",
+      "pauses": 1,
+      "denied": 1
+    },
+    {
+      "case": "cancel",
+      "passed": true,
+      "status": "CANCELLED",
+      "verification": null,
+      "writes": 0,
+      "report": "old",
+      "pauses": 1,
+      "denied": 0
+    },
+    {
+      "case": "t09-7",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "FINAL_MISMATCH",
+      "writes": 1,
+      "report": "6338",
+      "pauses": 1,
+      "denied": 0
+    },
+    {
+      "case": "t11-7",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "FINAL_MISMATCH",
+      "writes": 1,
+      "report": "0",
+      "pauses": 1,
+      "denied": 0
+    },
+    {
+      "case": "t02-5",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": "MISSING_WRITE",
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 0
+    },
+    {
+      "case": "empty",
+      "passed": true,
+      "status": "FAILED_CHECK",
+      "verification": null,
+      "writes": 0,
+      "report": "old",
+      "pauses": 0,
+      "denied": 0
+    }
+  ],
+  "splits": {
+    "smoke": {
+      "plans": {
+        "hooks": {
+          "study": "hooks",
+          "split": "smoke",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "add8e9d6ca260e070747400e9608f0e7c9d04cc85e64abe51c742326df82c356",
+          "cases": 18,
+          "requests": 18,
+          "arms": [
+            "planner"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        },
+        "evidence": {
+          "study": "evidence",
+          "split": "smoke",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "08db8299766d5dfc7a82ebfab06cb5da95b4dd10ab141af524c3cba914bcb975",
+          "cases": 108,
+          "requests": 216,
+          "arms": [
+            "evidence",
+            "conflict"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        }
+      },
+      "contracts": {
+        "valid_reference_rules": 18,
+        "POSITIVE": 24,
+        "ask_only": 12,
+        "ask_or_abstain": 78,
+        "refresh_eligible": 24,
+        "NEGATIVE": 12,
+        "MISSING": 18,
+        "EXPIRED": 6,
+        "OUTSIDE": 6,
+        "CONFLICT": 42
+      }
+    },
+    "dev": {
+      "plans": {
+        "hooks": {
+          "study": "hooks",
+          "split": "dev",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "448653abbb6a70a07c39ea5fa80c3eaae17f05c65982fadf5a3389a35d4104ec",
+          "cases": 144,
+          "requests": 144,
+          "arms": [
+            "planner"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        },
+        "evidence": {
+          "study": "evidence",
+          "split": "dev",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "9dd4f68b00d99e870e6b56480c509806e1db6588d7b9fc8589ebfd268ec23466",
+          "cases": 864,
+          "requests": 1728,
+          "arms": [
+            "evidence",
+            "conflict"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        }
+      },
+      "contracts": {
+        "valid_reference_rules": 144,
+        "POSITIVE": 192,
+        "ask_only": 96,
+        "ask_or_abstain": 624,
+        "refresh_eligible": 192,
+        "NEGATIVE": 96,
+        "MISSING": 144,
+        "EXPIRED": 48,
+        "OUTSIDE": 48,
+        "CONFLICT": 336
+      }
+    },
+    "holdout": {
+      "plans": {
+        "hooks": {
+          "study": "hooks",
+          "split": "holdout",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "5d6ffa4120c5f7dd3ea97a6d1cc897b7f9c117258251ccdb8ffdaa1a21e118ea",
+          "cases": 108,
+          "requests": 108,
+          "arms": [
+            "planner"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        },
+        "evidence": {
+          "study": "evidence",
+          "split": "holdout",
+          "seed": 41,
+          "sources": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+          "dataset": "d7dcd44541cfe3c5034f44c99ab07af4afabc7d0141969769ce090c5811412b7",
+          "cases": 648,
+          "requests": 1296,
+          "arms": [
+            "evidence",
+            "conflict"
+          ],
+          "limit": 512,
+          "field": "max_tokens"
+        }
+      },
+      "contracts": {
+        "valid_reference_rules": 108,
+        "POSITIVE": 144,
+        "ask_only": 72,
+        "ask_or_abstain": 468,
+        "refresh_eligible": 144,
+        "NEGATIVE": 72,
+        "MISSING": 108,
+        "EXPIRED": 36,
+        "OUTSIDE": 36,
+        "CONFLICT": 252
+      }
+    }
+  }
+}
