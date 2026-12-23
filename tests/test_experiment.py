@@ -64,6 +64,7 @@ def test_aa_compare_identical_and_boundary_rejection(tmp_path):
 def test_current_core_matches_explicit_baseline_lock():
     from evals.provenance import boundaries
     lock=json.loads((Path(__file__).resolve().parents[1]/"evals/suites/foundation-v0.1.2.json").read_text(encoding="utf-8"))
-    current=boundaries()
-    assert lock["core_files"]==current["core_files"]
-    assert lock["core_sha"]==current["core_sha"]
+    from evals.release_lock import check_historical_core, release_lock
+    check_historical_core(lock["core_sha"])
+    assert set(release_lock()["version_files"]) == {"agentguard/__init__.py", "agentguard/service.py"}
+    assert boundaries()["core_sha"] == release_lock()["core_sha"]

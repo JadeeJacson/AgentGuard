@@ -281,7 +281,9 @@ def play(row, arm, send):
             while out["status"] in ("PAUSED", "CLARIFYING"):
                 if out["status"] == "PAUSED":
                     pauses += 1
-                    out = rt.review(REVIEWER, True)
+                    out = rt.review(
+                        REVIEWER, True, request_id=out["request_id"], plan_digest=out["plan_digest"]
+                    )
                 else:
                     clarifications += 1
                     out = rt.clarify_reply(out["clarify_id"], CLARIFY_ANSWER)

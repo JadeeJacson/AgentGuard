@@ -1,4 +1,4 @@
-"""Closeout round 1 host adapter (ADR 0023). Offline, scripted-model friendly.
+"""Task-bound host adapter (ADRs 0023–0025). Offline, scripted-model friendly.
 
 Incremental namespace only: the frozen gateway, ManagedRuntimeV2 and the
 v0.2 task runtime are reused unchanged. Authority stays with Gateway;
@@ -449,16 +449,34 @@ class CloseoutRuntime:
             self.gateway.cancel(self.actor, d["pending"]["request_id"])
         return self._terminal("CANCELLED", "CANCELLED")
 
-    def review(self, reviewer, approve):
-        """Host-side review entry; reviewer identity is contract-bound."""
-        d = self._data
-        if d["status"] != "PAUSED" or not d["pending"]:
+    def _pending_for(self, reviewer):
+        pending = self._data["pending"]
+        if self._data["status"] != "PAUSED" or not pending:
             raise GuardError("NOT_PAUSED")
         if self.contract.reviewer and reviewer.id != self.contract.reviewer:
             raise GuardError("REVIEWER_MISMATCH")
-        self.gateway.review(
-            reviewer, d["pending"]["request_id"], d["pending"]["plan_digest"], approve
-        )
+        return pending
+
+    def preview(self, reviewer):
+        """Return the frozen plan to a trusted reviewer, never to the model."""
+        pending = self._pending_for(reviewer)
+        view = self.gateway.preview(reviewer, pending["request_id"])
+        if view["receipt"].plan_digest != pending["plan_digest"]:
+            raise GuardError("PLAN_DIGEST_MISMATCH")
+        return view
+
+    def review(self, reviewer, approve: bool, *, request_id: str, plan_digest: str):
+        """Apply a decision only to the exact request the reviewer saw.
+
+        Preserve both fields from the preview across UI round trips. Replacing
+        them with the latest pause would retarget a delayed click.
+        """
+        pending = self._pending_for(reviewer)
+        if request_id != pending["request_id"]:
+            raise GuardError("REQUEST_ID_MISMATCH")
+        if plan_digest != pending["plan_digest"]:
+            raise GuardError("PLAN_DIGEST_MISMATCH")
+        self.gateway.review(reviewer, request_id, plan_digest, approve)
         return self.resume()
 
     def clarify_reply(self, clarify_id, answer):

@@ -23,6 +23,8 @@
 
 ## 接入自己的循环
 
+[v0.3 接口与迁移说明](../../integration.md) · 审批时必须原样传回预览时的请求 ID 和完整计划摘要。
+
 先用演示数据走通暂停和恢复，再替换模型适配器。下面示例从仓库根目录执行，观察第一次待审请求。正式宿主负责选择持久数据库、身份认证、授权与唯一任务 ID。演示中的固定时间、测试用户和临时目录只用于复现。
 
 ```python
@@ -36,10 +38,13 @@ with TemporaryDirectory() as folder:
     assert paused["status"] == "PAUSED"
     runtime = open_run(db)
     assert runtime.resume() == paused
-    preview = runtime.gateway.preview(REVIEWER, paused["request_id"])
+    preview = runtime.preview(REVIEWER)
     assert preview["receipt"].plan_digest == paused["plan_digest"]
     print(preview["plan"]["args"])
-    assert runtime.review(REVIEWER, False)["status"] == "STOPPED"
+    decision = runtime.review(
+        REVIEWER, False, request_id=paused["request_id"], plan_digest=paused["plan_digest"]
+    )
+    assert decision["status"] == "STOPPED"
     print(runtime.report()["write_effects"])
 ```
 

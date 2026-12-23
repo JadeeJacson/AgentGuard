@@ -1,4 +1,4 @@
-"""Closeout round 1 host adapter namespace (ADR 0023)."""
+"""Public Python API for the task-bound runtime (ADRs 0023–0025)."""
 
 from .runtime import CloseoutContract, CloseoutRuntime, parse_proposal, summarize
 

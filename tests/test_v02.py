@@ -58,7 +58,16 @@ def test_no_refresh(fields, reason):
 
 def test_contracts_and_freeze():
     results = run.offline()
-    assert results == run._read(run.ROOT / "docs/research/v02/offline.json")
+    from evals.release_lock import release_lock
+    historical = run._read(run.ROOT / "docs/research/v02/offline.json")
+    lock = release_lock()
+    # Compare all outcomes and plans, checking each source pin separately.
+    for report, key in [(historical, "v02_producer"), (results, "v02_current")]:
+        assert report.pop("source") == lock[key]
+        for split in report["splits"].values():
+            for plan in split["plans"].values():
+                assert plan.pop("sources") == lock[key]
+    assert results == historical
     for study, n in [("hooks", 270), ("evidence", 1620)]:
         all_cases = [c for split in suites.GROUPS for c in suites.cases(study, split)]
         assert len({c["id"] for c in all_cases}) == len(all_cases) == n
