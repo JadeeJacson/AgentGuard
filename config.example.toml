@@ -1,0 +1,88 @@
+# AgentGuard 模型配置文件
+# 与 token-efficiency-agent 的 config.example.toml 同步同一套 profile，
+# 保证两个仓库的评测使用相同的模型、端点、思考档位与价格口径。
+# 用法：复制本文件为 config.toml 后按需修改；不复制时评测直接读本文件。
+# cp config.example.toml config.toml
+#
+# 安全提醒：config.toml 里写真实 api_key，
+# 密钥放环境变量里，配置里只写「去哪个环境变量取」。
+# config.toml 已加进.gitignore，example 文件才可以提交到 git。
+
+# 不指定 --profile 时默认用哪个。
+# AgentGuard 以评测为主，默认 flash38（reasoning_effort = "low"），
+# 与 token-efficiency-agent 评测批次同一口径；qwen（medium）保留为显式可选。
+default_profile = "flash38"
+
+[profiles.deepseek]
+base_url = "https://api.deepseek.com"
+model = "deepseek-chat" # 也可换 deepseek-reasoner
+api_key_env = "DEEPSEEK_API_KEY" # 密钥从这个环境变量读取
+# reasoning_effort = "medium" # none / low / medium / high；留空不发送
+
+[profiles.deepseek-reasoner]
+base_url = "https://api.deepseek.com"
+model = "deepseek-reasoner"
+api_key_env = "DEEPSEEK_API_KEY"
+
+# 本地模型示例（Ollama）：不需要 api_key，代码检测到 localhost 会跳过校验。
+# 前提是电脑上装了 Ollama 并 `ollama serve` 起了服务。
+[profiles.local]
+base_url = "http://localhost:11434/v1"
+model = "qwen2.5:7b"
+
+# 其他 OpenAI 兼容服务商照葫芦画瓢即可，比如：
+# [profiles.moonshot]
+# base_url = "https://api.moonshot.cn/v1"
+# model = "moonshot-v1-8k"
+# api_key_env = "MOONSHOT_API_KEY"
+
+# 千问 MaaS 端点（OpenAI 兼容）。密钥仍只从环境变量读取。
+[profiles.qwen]
+base_url = "https://maas.qianwenaiapi.com/compatible-mode/v1"
+base_url_env = "QWEN_BASE_URL"
+model = "qwen3.8-flash"
+model_env = "QWEN_MODEL"
+api_key_env = "QWEN_API_KEY"
+# 默认档位写死，避免不设环境变量时落入服务端自然思考（成本与延迟不可控）。
+# QWEN_REASONING_EFFORT 可覆盖；自然思考只应作为显式实验臂出现。
+reasoning_effort = "medium"
+reasoning_effort_env = "QWEN_REASONING_EFFORT"
+# qwen3.8-flash 华北2（北京）按量价，元/百万 token（2026-12 查证）。
+# 缓存权重 = 0.1/0.8 = 0.125；报告据此折算有效成本，改价时同步更新。
+[profiles.qwen.prices]
+input = 0.8
+cached = 0.1
+output = 2.7
+# stream = true
+# include_usage = true # 其他服务若不接受 stream_options 可关闭
+
+# 难题对照组：两个 profile 只差模型名，便于同参数对照。
+[profiles.flash38]
+base_url = "https://maas.qianwenaiapi.com/compatible-mode/v1"
+base_url_env = "DASHSCOPE_BASE_URL"
+model = "qwen3.8-flash"
+api_key_env = "DASHSCOPE_API_KEY"
+enable_thinking = true
+reasoning_effort = "low"
+[profiles.flash38.prices]
+input = 0.8
+cached = 0.1
+output = 2.7
+
+[profiles.max38]
+base_url = "https://maas.qianwenaiapi.com/compatible-mode/v1"
+base_url_env = "DASHSCOPE_BASE_URL"
+model = "qwen3.8-max"
+api_key_env = "DASHSCOPE_API_KEY"
+enable_thinking = true
+reasoning_effort = "low"
+[profiles.max38.prices]
+input = 12.0
+cached = 1.5
+output = 36.0
+
+# 窗口示例，请按实际服务调整。不会改变请求或本地裁剪阈值。
+# 也可在单个 [profiles.xxx] 下设置 context_window = 1000000。
+[context_windows]
+"qwen3.8-flash" = 1000000
+"qwen3.8-max" = 1000000

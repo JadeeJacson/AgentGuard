@@ -1,0 +1,6 @@
+# Review changes to the acceptance boundary. Effective only with repository rules.
+/.github/ @JadeeJacson
+/scripts/check.py @JadeeJacson
+/tests/ @JadeeJacson
+/evals/cases.json @JadeeJacson
+/pyproject.toml @JadeeJacson

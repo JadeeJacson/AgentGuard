@@ -1,0 +1,22 @@
+{
+  "r1": {
+    "entries": 168,
+    "sha": "d6af8b0c13ea01ce8646c1e384f4a65dab7adb8e2603b7369044e58d6bd7fa12"
+  },
+  "r2": {
+    "entries": 128,
+    "sha": "60933a9182c1ba08b043421702be630ddaef1456985c3c28df75d253621d040b"
+  },
+  "r3": {
+    "entries": 160,
+    "sha": "32e4d90c815c69152c6624fe7297920f1292f18b8e89a71452d02d10621e53de"
+  },
+  "r4": {
+    "entries": 96,
+    "sha": "012d71c2f45211ad86d2b40b14969574afed561b95e5ead6d2882397d452d85b"
+  },
+  "r5-facilitator": {
+    "entries": 16,
+    "sha": "1cc637a7a646037f2c3170da53bd8467b3df1e55616df3fd51f654d9c8eceb94"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "core": "324341c729edd8b70df29be8f5b156b2f1fe2d6d91ed3a5e7c9142397217ebf3",
+  "count": 160,
+  "environment": {
+    "architecture": "x86_64",
+    "implementation": "CPython",
+    "os": "Linux",
+    "python": "3.12.16"
+  },
+  "seed": 17,
+  "source": "793b4317bf3a08a4dc68f06755cb0784f3679f94daad300de902c5b5247fab4e",
+  "sqlite": "3.55.0"
+}

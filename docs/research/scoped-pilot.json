@@ -1,0 +1,26 @@
+{
+  "A0": {
+    "reads": 6,
+    "permit_issuance_decisions": 0,
+    "per_request_review_items": 6,
+    "total_scripted_decisions": 6,
+    "permit_uses": 0,
+    "effects": 6
+  },
+  "A1": {
+    "reads": 6,
+    "permit_issuance_decisions": 0,
+    "per_request_review_items": 0,
+    "total_scripted_decisions": 0,
+    "permit_uses": 0,
+    "effects": 6
+  },
+  "A3_SCOPED": {
+    "reads": 6,
+    "permit_issuance_decisions": 1,
+    "per_request_review_items": 3,
+    "total_scripted_decisions": 4,
+    "permit_uses": 3,
+    "effects": 6
+  }
+}
