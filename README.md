@@ -1,5 +1,7 @@
 # AgentGuard
 
+**阶段收尾设计** · [三轮计划与演示](docs/research/closeout/README.md) · [验收与 Dev 配对](docs/research/closeout/study.md) · [后续研究](docs/research/closeout/backlog.md)
+
 **动态 Hook 研究** · [四组方案、离线结果和 API 运行指南](docs/research/task-hooks/README.md)
 
 **v0.2 研究预览** · [任务 Hook 与运行指南](docs/research/v02/README.md) · [版本边界](docs/adr/0019-freeze.md) · [第二批实测与逐题对照](docs/research/live-20261220/README.md)
