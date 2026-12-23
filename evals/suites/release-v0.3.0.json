@@ -1,0 +1,14 @@
+{
+  "core_sha": "94dc9e105a240a696c4eb7c977e69fc09394211601982239d5460e96fd0044f5",
+  "version_files": {
+    "agentguard/__init__.py": "35a47649005c6bf2244985c3fb24123c21788d1ed68080aa3855c74edd73b2e4",
+    "agentguard/service.py": "1bd3342e783b539739e00bdb8a350b51fa49bd0eb9710f322ce94dbe38b8cbae"
+  },
+  "verification_scripts": {
+    "evals/lab/archive.py": "4378b04e7e8e64a19143294500fb850d51cb911fea22182ba7c2aaa6e9a3c6e0",
+    "evals/next/release.py": "c0a56c133a7faf2f5d06b76242ccf097808643ca147017676ad91cc1acc64977"
+  },
+  "next_producer": "93188819f5d4b2d374479b3e0e9de37ab9fb4d4fe933a24de5eb081f6b26cf05",
+  "v02_producer": "7441d2a9520b0c283c2dad180b39f8c02e76a464fe88050bbb810ba964c6cfee",
+  "v02_current": "a6d69467f05410cf5335c6ee8f8bcce2c8feaf19d9ac6ec359081973459e1bac"
+}

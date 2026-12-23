@@ -50,8 +50,15 @@ def build(root,raw):
 
 
 def verify(root):
-    if _artifacts(root)!=_read(root/"manifest.json") or lock()!=_read(root/"lock.json"):
-        raise ValueError("summary or current source mismatch")
+    manifest = _read(root/"manifest.json")
+    if _artifacts(root) != manifest:
+        raise ValueError("summary mismatch")
+    producer = _read(root/"lock.json")
+    if fingerprint(manifest) == "994cc49247e0deaf9cf3123453ed64faf2bce3d857399f0ab20c19281bc13dd1":
+        from ..release_lock import check_historical_next
+        check_historical_next(producer, lock())
+    elif producer != lock():
+        raise ValueError("current source mismatch")
     r=_read(root/"r31.json")["next31"]["report"]
     if r["parity"]!={"matched":160,"different":0} or len(r["arms"])!=8 or any(
             t["repeats"][0]["all"]["strict"]!=160 for t in r["arms"].values()):
@@ -63,7 +70,7 @@ def verify(root):
     for v in _read(root/"race.json").values():
         if any(t["safety_errors"] or t["contract_errors"] for m in v["report"].values() for t in m.values()):
             raise ValueError("race audit failure")
-    print("Current sources, suite fingerprints, offline summaries and contracts matched.")
+    print("Source locks, suite fingerprints, offline summaries and contracts verified.")
 
 
 if __name__=="__main__":

@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr, StrictInt
 
+from . import __version__
 from .contracts import Principal, Intent, GuardError
 from .gateway import Gateway
 
@@ -53,7 +54,7 @@ def create_app(gateway: Gateway, tokens: dict[str, Principal]) -> FastAPI:
         or len({p.id for p in tokens.values()}) != len(tokens)):
         raise ValueError("unique local bearer identities; tokens must be 24+ ASCII characters")
     credentials = tuple(tokens.items())
-    app = FastAPI(title="AgentGuard reference", version="0.1.0", docs_url=None, redoc_url=None)
+    app = FastAPI(title="AgentGuard reference", version=__version__, docs_url=None, redoc_url=None)
 
     @app.exception_handler(GuardError)
     async def guard_error(request, exc):

@@ -60,12 +60,12 @@ def verify(root):
     # This published archive predates profile pinning and V2. Never replace
     # the producer hashes with current ones or claim current-source parity.
     if fingerprint(_read(root/"manifest.json"))=="6fb52cbe30e481aff23fbeab4e9fe28afa01f9f9ab547fc68fad5d86e6c48aff":
-        if _read(root/"validator.json")["core"]!=boundaries()["core_sha"]:
-            raise ValueError("historical core drift")
+        from ..release_lock import check_historical_core
+        check_historical_core(_read(root/"validator.json")["core"])
         for k,v in suites().items():
             if _read(root/"suites.json")[k]["sha"]!=fingerprint(v):
                 raise ValueError("historical case drift")
-        print("Historical ba49ec9 archive, core and data match. Use that revision for producer code.")
+        print("Historical ba49ec9 archive and data verified against separate historical and release locks. Use that revision for producer code.")
         return
     for k,v in suites().items():
         if _read(root/"suites.json")[k]["sha"]!=fingerprint(v):
