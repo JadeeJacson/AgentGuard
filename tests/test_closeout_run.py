@@ -440,3 +440,15 @@ def test_mock_live_smoke_replays_and_cannot_promote(tmp_path, monkeypatch):
     _json(root / "manifest.json", _artifacts(root))
     with pytest.raises(ValueError, match="archived source drift"):
         audit(root)
+
+
+def test_current_closeout_freeze_covers_all_runtime_components():
+    from evals.closeout_run import SOURCE_FILES
+    from evals.provenance import ROOT
+
+    closeout_sources = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "guard_runtime/closeout").glob("*.py")
+        if path.name not in {"demo.py", "__main__.py"}
+    }
+    assert closeout_sources <= set(SOURCE_FILES)
