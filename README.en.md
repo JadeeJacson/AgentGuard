@@ -114,7 +114,9 @@ result = rt.review(
 
 The [integration guide](docs/integration.md) includes a runnable offline fixture and the adapter contract. Do not look up the latest pending request when handling an old decision.
 
-Check the public evaluation aggregates and run engineering checks:
+The product wheel installs the `agentguard` and `guard_runtime` packages. Use `agentguard-closeout` (or `agentguard-closeout --reject`) after installation. The older `agentguard demo` / `serve-demo` commands remain available. For evaluation runners, example configuration, and research reports use a Git checkout or the source distribution. Never store a real API key in a config file; set the environment variable referenced by `api_key_env`.
+
+From the source checkout, check the public evaluation aggregates and run engineering checks:
 
 ```bash
 python scripts/check_closeout_results.py

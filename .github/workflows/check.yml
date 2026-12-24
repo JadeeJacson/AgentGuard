@@ -25,3 +25,11 @@ jobs:
       - run: python -m evals.lab.archive verify docs/research/series
       - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: python -m evals.hook_grid
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m pip install ruff
+      - if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m ruff check guard_runtime/closeout --select F,E741
+      - if: matrix.python == '3.12'
+        run: python -m pip install build
+      - if: matrix.python == '3.12'
+        run: python scripts/check_package.py

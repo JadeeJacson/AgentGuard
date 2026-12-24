@@ -100,7 +100,9 @@ python -m guard_runtime.closeout --reject
 
 [三分钟演示与源码走读](docs/research/closeout/walkthrough.md) · [自有 Agent 接入指南](docs/integration.md) · [HTTP 网关](docs/http-demo.md)
 
-复核公开评测汇总与完整工程测试：
+发布 wheel 只包含 `agentguard` 和 `guard_runtime` 运行时。安装后可直接运行 `agentguard-closeout`（加 `--reject` 查看拒绝分支）；原 `agentguard demo` / `serve-demo` 为兼容入口。研究评测、配置模板和完整报告使用 Git 源码或源码发布包。不要在配置文件中写真实 API 密钥，使用 `api_key_env` 指向环境变量。
+
+从源码仓库复核公开评测汇总与完整工程测试：
 
 ```bash
 python scripts/check_closeout_results.py
@@ -116,7 +118,7 @@ python scripts/check.py
 | v0.2 研究预览 | 扩展任务级 Hook、冲突证据和执行回执，比较模型建议及动态规则 |
 | v0.3.0 | 绑定原始审批预览；区分澄清和审批，事务内复查来源，核验实际写入并保留旧实验快照 |
 
-[25 项架构决策 ADR](docs/adr/README.md) · [版本变更](CHANGELOG.md) · [后续研究](docs/research/closeout/backlog.md)
+[架构决策 ADR](docs/adr/README.md) · [版本变更](CHANGELOG.md) · [后续研究](docs/research/closeout/backlog.md)
 
 **边界**：当前只保证受信宿主、单机单驱动者和合成 SQLite 资源条件下的验证语义。真实文件、Shell、远端服务的隔离、跨系统重试对账、多驱动并发恢复及真人审批疲劳需要独立设计和实验；不能从本项目的合成数据推出生产安全保证。
 
