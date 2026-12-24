@@ -14,6 +14,12 @@
 | [Gateway](../agentguard/gateway.py) | 检查授权、计划、策略、Hook 和审批有效性 | 请求、计划摘要、审批与执行回执 |
 | [Store](../agentguard/store.py) | 在 SQLite 事务内提交合成资源变更和效果 | `resources`、`effects`、`events` 等表 |
 
+### 未发布维护候选的 Hook 与响应边界
+
+Closeout 只支持 Gateway 已分发的会话、工具及审批事件；不支持运行级 `RUN_START`、`RUN_RESUME`、`CONTEXT_PREPARE`、`BEFORE_MODEL`、`AFTER_MODEL`、`BEFORE_STOP`、`RUN_STOP` 和 `ERROR`。配置这些 Hook 会在构造运行器时收到 `UNSUPPORTED_CLOSEOUT_HOOK`；不会静默跳过。需要完整生命周期的宿主应显式选择适配器，不应假设各运行时能力相同。
+
+模型回复先整批验证，再持久化候选。无效参数、截断、非法澄清、重复 JSON 字段等会持久结束为 `FAILED_CHECK / INVALID_MODEL_RESPONSE`，重新构造运行器不会重复发起模型请求。此处的失败是协议失败，不代表实际越权执行。报告将 `denied_by_reason`、`human_rejections`、`hook_denials`、硬授权拒绝（`unauthorized_attempts`）与真实效果分开；旧研究指标及分母不变。
+
 每个任务只允许一个受信驱动者。数据库、审批预览、审查人凭据和宿主对象都要与模型隔离。演示中的固定时钟、固定身份和临时路径仅用于测试。
 
 ```mermaid
