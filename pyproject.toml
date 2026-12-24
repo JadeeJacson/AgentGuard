@@ -26,13 +26,11 @@ version = {attr = "agentguard.__version__"}
 
 [project.scripts]
 agentguard = "agentguard.cli:main"
+agentguard-closeout = "guard_runtime.closeout.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["agentguard*", "evals*", "guard_runtime*"]
+include = ["agentguard*", "guard_runtime*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-
-[tool.setuptools.package-data]
-evals = ["cases.json", "suites/*.json"]
