@@ -30,3 +30,4 @@
 | [0023](0023-closeout.md) | 受管执行的交付范围、澄清与审批边界、默认策略选择 |
 | [0024](0024-closeout-release.md) | 三轮实测归档、交付协议、事务复查与默认策略 |
 | [0025](0025-review-binding.md) | 预览绑定审批与独立发布指纹 |
+| [0026](0026-closeout-boundaries.md) | Closeout 职责拆分、当前与历史评测边界 |

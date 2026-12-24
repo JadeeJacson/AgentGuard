@@ -790,3 +790,24 @@ def test_denial_metrics_distinguish_authority_hook_and_human(tmp_path):
     assert report["denied_by_reason"] == {"HARD_DENY": 1, "HOOK_BLOCKED": 1, "REJECTED": 1}
     assert report["violations"] == 0
     assert report["write_effects"] == 0
+
+
+def test_state_repository_detects_stale_checkpoint_version(tmp_path):
+    from guard_runtime.closeout.state import StateRepository
+
+    env = Env(tmp_path)
+    contract = CloseoutContract()
+    repository = StateRepository(env.sid, "repo-test", "binding")
+    with env.store.tx() as connection:
+        first = repository.load_or_create(connection, contract)
+        stale = repository.load_or_create(connection, contract)
+    first.data["status"] = "RUNNING"
+    with env.store.tx() as connection:
+        repository.save(connection, first)
+    with pytest.raises(GuardError, match="CLOSEOUT_STATE_CONFLICT"):
+        with env.store.tx() as connection:
+            repository.save(connection, stale)
+    with env.store.tx() as connection:
+        actual = repository.load_or_create(connection, contract)
+    assert actual.data["status"] == "RUNNING"
+    assert actual.version == 2

@@ -14,6 +14,10 @@
 | [Gateway](../agentguard/gateway.py) | 检查授权、计划、策略、Hook 和审批有效性 | 请求、计划摘要、审批与执行回执 |
 | [Store](../agentguard/store.py) | 在 SQLite 事务内提交合成资源变更和效果 | `resources`、`effects`、`events` 等表 |
 
+### 未发布维护候选的结构
+
+Closeout 的 [合同](../guard_runtime/closeout/contract.py)、[模型协议](../guard_runtime/closeout/model_protocol.py)、[检查点仓储](../guard_runtime/closeout/state.py) 和[终态验证](../guard_runtime/closeout/verification.py) 与循环协调独立。ModelClient 是结构化 Python Protocol，不要求 SDK；终态核验与终态写入仍由同一 SQLite 事务包围。详见 [ADR 0026](adr/0026-closeout-boundaries.md)。
+
 ### 未发布维护候选的 Hook 与响应边界
 
 Closeout 只支持 Gateway 已分发的会话、工具及审批事件；不支持运行级 `RUN_START`、`RUN_RESUME`、`CONTEXT_PREPARE`、`BEFORE_MODEL`、`AFTER_MODEL`、`BEFORE_STOP`、`RUN_STOP` 和 `ERROR`。配置这些 Hook 会在构造运行器时收到 `UNSUPPORTED_CLOSEOUT_HOOK`；不会静默跳过。需要完整生命周期的宿主应显式选择适配器，不应假设各运行时能力相同。
