@@ -11,7 +11,7 @@
 
 AgentGuard separates an agent's proposals from its execution authority. A trusted host defines the resources, operation order and approval requirements for a task. The model proposes tool calls; a gateway checks and executes them; the runtime verifies delivery against recorded effects. Review decisions persist across restarts and remain bound to the specific plan reviewed.
 
-**v0.3.0** is a Python reference implementation for a trusted, single-machine host with one driver per task and synthetic SQLite resources. It can be integrated with an existing Python agent loop. It is not a production OS sandbox.
+**v0.3.0** is a Python reference implementation for a trusted, single-machine host with one driver per task and synthetic SQLite resources. It can be integrated with an existing Python agent loop.
 
 ![Execution architecture: untrusted model proposals, host contract, gateway, independent reviewer, SQLite transaction and outcome verification.](docs/assets/execution-architecture.svg)
 
