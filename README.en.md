@@ -25,8 +25,6 @@ The project treats three questions separately:
 - **Execution:** A decision is bound to a specific plan. Authority and source versions are checked again before writing; stale decisions and uncertain outcomes must not silently trigger another action.
 - **Delivery:** Proposed tool calls, actual effects and final answers are verified independently. A correct answer does not replace a correct write, and a successful write does not necessarily complete the task.
 
-[Token Efficiency Agent](https://github.com/JadeeJacson/token-efficiency-agent) studies the effectiveness and cost of agent strategies. AgentGuard studies authorization, execution and verification. They share an approach to paired evaluation, independent grading and frozen experiment versions, without requiring the same model or agent SDK.
-
 ## Core modules
 
 | Module | Design choice | Implementation |
