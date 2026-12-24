@@ -140,7 +140,7 @@ The current implementation uses a trusted single-driver host and synthetic SQLit
 - [Original design](docs/design.md) · [Historical implementation status](docs/implementation-status.md)
 - [R1–R5 studies](docs/research/series.md) · [Evaluation campaign](evals/campaign.md) · [Second model study](docs/research/live-20261220/README.md) · [Task Hooks](docs/research/task-hooks/README.md)
 - [Closeout study plan](docs/research/closeout/study.md) · [Frozen historical implementation](https://github.com/JadeeJacson/AgentGuard/tree/70c734469eabe6c9adeb6fc284431d3efe3f50e5)
-- [Learning notes](archive/learning/) · [References](docs/v1/references.md)
+- [Historical designs and references](docs/history.md)
 
 </details>
 

@@ -127,7 +127,7 @@ python scripts/check.py
 - [R1–R5](docs/research/series.md) · [模型评测运行指南](evals/campaign.md) · [审批建议研究](docs/research/round1.md)
 - [ManagedRuntime V2 与并发许可](docs/research/next.md) · [第二批实测](docs/research/live-20261220/README.md) · [个人实验设计](docs/research/solo-study-design.md)
 - [任务 Hook](docs/research/task-hooks/README.md) · [收尾方案及配对规则](docs/research/closeout/study.md) · [历史冻结源码](https://github.com/JadeeJacson/AgentGuard/tree/70c734469eabe6c9adeb6fc284431d3efe3f50e5)
-- [Agent 学习资料](archive/learning/) · [早期教学模块](docs/plan/README.md) · [参考资料](docs/v1/references.md)
+- [历史设计与参考资料](docs/history.md)
 
 </details>
 
