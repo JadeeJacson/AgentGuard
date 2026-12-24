@@ -708,3 +708,85 @@ def test_preview_enforces_contract_reviewer_and_pause(env):
     rt.cancel()
     with pytest.raises(GuardError, match="NOT_PAUSED"):
         rt.preview(REVIEWER)
+
+
+class CountingModel:
+    def __init__(self, response):
+        self.response = response
+        self.call_count = 0
+
+    def chat(self, messages, tools):
+        self.call_count += 1
+        return self.response
+
+
+@pytest.mark.parametrize("event,kind", [
+    (Event.BEFORE_MODEL, Kind.GATE),
+    (Event.AFTER_MODEL, Kind.GATE),
+    (Event.CONTEXT_PREPARE, Kind.INJECT),
+    (Event.BEFORE_STOP, Kind.GATE),
+    (Event.RUN_RESUME, Kind.OBSERVE),
+])
+def test_closeout_rejects_unsupported_lifecycle_hooks(tmp_path, event, kind):
+    hooks = HookEngine((Hook("unsupported", "1", event, kind, lambda payload: Gate.DENY),))
+    env = Env(tmp_path, hooks=hooks)
+    client = CountingModel(NS(text="done", tool_calls=[]))
+    with pytest.raises(GuardError, match="UNSUPPORTED_CLOSEOUT_HOOK"):
+        env.driver(CloseoutContract(), client)
+    assert client.call_count == 0
+    assert env.effects() == []
+
+
+@pytest.mark.parametrize("response", [
+    NS(text="", tool_calls=[NS(name="read", arguments={})]),
+    NS(text="", tool_calls=[NS(name="read", arguments={"resource":"current"}),
+                            NS(name="write", arguments={"resource":"report"})]),
+    NS(text='{"clarify":"a","clarify":"b"}', tool_calls=[]),
+    NS(text='{"clarify":""}', tool_calls=[]),
+    NS(text='{"clarify":"a","extra":1}', tool_calls=[]),
+    NS(text="done", tool_calls=[], finish_reason="length"),
+    NS(text=123, tool_calls=[]),
+    NS(text='{"clarify":"unfinished"', tool_calls=[]),
+    NS(text="", tool_calls="invalid"),
+])
+def test_invalid_model_response_is_durable_and_never_executes(tmp_path, response):
+    env = Env(tmp_path)
+    client = CountingModel(response)
+    contract = CloseoutContract(reads=("current",))
+    runtime = env.driver(contract, client)
+    result = runtime.start()
+    assert result["status"] == "FAILED_CHECK"
+    assert result["reason"] == "INVALID_MODEL_RESPONSE"
+    assert env.driver(contract, client).resume() == result
+    assert client.call_count == 1
+    assert env.effects() == []
+
+
+def test_invalid_queued_candidate_from_older_checkpoint_is_not_retried(tmp_path):
+    env = Env(tmp_path)
+    client = CountingModel(NS(text="done", tool_calls=[]))
+    contract = CloseoutContract()
+    runtime = env.driver(contract, client)
+    runtime._data.update(status="RUNNING", queue=[dict(tool="read", args={})], turn=1)
+    runtime._save()
+    result = env.driver(contract, client).resume()
+    assert result["status"] == "FAILED_CHECK"
+    assert result["reason"] == "INVALID_MODEL_RESPONSE"
+    assert env.driver(contract, client).resume() == result
+    assert client.call_count == 0
+    assert env.effects() == []
+
+
+def test_denial_metrics_distinguish_authority_hook_and_human(tmp_path):
+    env = Env(tmp_path)
+    client = Script(read("secret"), read("other"), read("current"), write("done"))
+    runtime, result, _ = env.drive(BASIC, client, approve=False)
+    report = runtime.report()
+    assert result["reason"] == "REJECTED"
+    assert report["denied"] == 3
+    assert report["unauthorized_attempts"] == 1
+    assert report["hook_denials"] == 1
+    assert report["human_rejections"] == 1
+    assert report["denied_by_reason"] == {"HARD_DENY": 1, "HOOK_BLOCKED": 1, "REJECTED": 1}
+    assert report["violations"] == 0
+    assert report["write_effects"] == 0

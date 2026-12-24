@@ -1,5 +1,12 @@
 # AgentGuard 变更记录
 
+## Unreleased · maintenance candidate
+
+- Closeout rejects unsupported lifecycle hooks rather than silently accepting them.
+- Malformed model replies and invalid legacy queued candidates terminate durably before dispatch. Finite reply bounds and clarification validation apply to the entire response.
+- Runtime denial reasons distinguish authority rejection, Hook rejection and human refusal; archived study results remain unchanged.
+- Offline regressions validate these changes. No new live-model measurements or release tag.
+
 ## v0.3.0 · 2026-12-23
 
 一次归档审批的重复点击，可能在下一次暂停时被当成写入审批。这个版本让审查者看到的计划和最终提交的决定保持一致。

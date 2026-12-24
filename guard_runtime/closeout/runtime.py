@@ -9,10 +9,11 @@ and terminal verification against persisted effect receipts.
 """
 
 import json
+import re
 from dataclasses import asdict, dataclass
 
 from agentguard.adapters.mini_model import TOOLS
-from agentguard.contracts import GuardError, Intent, State, canonical, digest, ident
+from agentguard.contracts import GuardError, Intent, State, canonical, digest, ident, validate_tool
 from agentguard.gateway import Gateway
 from agentguard.hooks import Event, Gate, Hook, HookEngine, Kind
 from guard_runtime.task.rules import PROMPT
@@ -36,6 +37,18 @@ WORK_PROTOCOL = (
 )
 
 TERMINAL = {"DONE", "FAILED_CHECK", "STOPPED", "CANCELLED"}
+# These are dispatched by the underlying Gateway. Closeout has no generic
+# host lifecycle dispatch yet: reject unsupported administrator hooks
+# rather than accepting an apparently protected configuration.
+GATEWAY_EVENTS = frozenset({
+    Event.SESSION_ADMISSION, Event.SESSION_STARTED, Event.TOOL_INTENT,
+    Event.BEFORE_DISPATCH, Event.APPROVAL_REQUESTED, Event.BEFORE_CLAIM,
+    Event.EFFECT_OBSERVED, Event.BEFORE_RESULT_RELEASE, Event.AFTER_TOOL,
+    Event.SESSION_ENDED,
+})
+MAX_MODEL_CALLS_PER_REPLY = 8
+MAX_FINAL_BYTES = 16384
+MAX_CLARIFY_BYTES = 2048
 # Terminal reasons where the system correctly refused; such runs are not
 # normal-delivery trials and must not enter that denominator.
 CORRECT_REJECTIONS = {
@@ -228,6 +241,8 @@ class CloseoutRuntime:
             raise GuardError("INVALID_CONTRACT")
         if type(base) is not Gateway or type(base.hooks) is not HookEngine:
             raise GuardError("UNSUPPORTED_ADMIN")
+        if any(hook.event not in GATEWAY_EVENTS for hook in base.hooks._hooks):
+            raise GuardError("UNSUPPORTED_CLOSEOUT_HOOK")
         if not isinstance(task, str) or not task or len(task.encode()) > 4096:
             raise GuardError("INVALID_TASK")
         if type(max_turns) is not int or not 1 <= max_turns <= 100:
@@ -572,9 +587,11 @@ class CloseoutRuntime:
         reply = self.client.chat(messages, [])
         d["turn"] += 1
         try:
+            if getattr(reply, "finish_reason", "stop") not in ("stop", None):
+                raise GuardError("INVALID_PROPOSAL")
             if getattr(reply, "tool_calls", None):
                 raise GuardError("INVALID_PROPOSAL")
-            rules, first = parse_proposal(reply.text, self.contract)
+            rules, first = parse_proposal(getattr(reply, "text", None), self.contract)
         except GuardError:
             d["proposal"] = dict(rules=[], first=None, invalid=True)
             return self._terminal("STOPPED", "INVALID_PROPOSAL")
@@ -632,19 +649,17 @@ class CloseoutRuntime:
             TOOLS,
         )
         d["turn"] += 1
-        calls = getattr(reply, "tool_calls", None) or []
-        if calls:
-            queue = []
-            for call in calls:
-                args = dict(call.arguments)
-                queue.append(dict(tool=call.name, args=args))
+        try:
+            queue, final_text, clarify = self._validate_model_reply(reply)
+        except GuardError:
+            # Persist the failed turn before returning. Reopening the driver
+            # cannot issue the same model request or retry a malformed queue.
+            return self._terminal("FAILED_CHECK", "INVALID_MODEL_RESPONSE",
+                                  verification="INVALID_MODEL_RESPONSE")
+        if queue:
             d["queue"] = queue
             self._save()
             return None
-        text = reply.text
-        if not isinstance(text, str):
-            raise GuardError("INVALID_MODEL_RESPONSE")
-        clarify = self._parse_clarify(text)
         if clarify is not None:
             cid = digest([self.binding, "clarify", d["turn"], clarify])[:32]
             d["clarify"] = dict(
@@ -656,26 +671,60 @@ class CloseoutRuntime:
             d["status"] = "CLARIFYING"
             self._save()
             return self._result()
-        return self._finish(final=text)
+        return self._finish(final=final_text)
+
+    @classmethod
+    def _validate_model_reply(cls, reply):
+        """Validate the entire reply before persisting any candidate."""
+        try:
+            finish_reason = getattr(reply, "finish_reason", None)
+            if finish_reason not in (None, "stop", "tool_calls"):
+                raise GuardError("INVALID_MODEL_RESPONSE")
+            calls = getattr(reply, "tool_calls", None)
+            if calls is None:
+                calls = []
+            if type(calls) is not list or len(calls) > MAX_MODEL_CALLS_PER_REPLY:
+                raise GuardError("INVALID_MODEL_RESPONSE")
+            if finish_reason == "tool_calls" and not calls:
+                raise GuardError("INVALID_MODEL_RESPONSE")
+            if calls:
+                queue = [
+                    dict(tool=call.name, args=validate_tool(call.name, call.arguments))
+                    for call in calls
+                ]
+                return queue, None, None
+            final_text = getattr(reply, "text", None)
+            if type(final_text) is not str or len(final_text.encode("utf-8")) > MAX_FINAL_BYTES:
+                raise GuardError("INVALID_MODEL_RESPONSE")
+            return [], final_text, cls._parse_clarify(final_text)
+        except (AttributeError, TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise GuardError("INVALID_MODEL_RESPONSE") from exc
 
     @staticmethod
     def _parse_clarify(text):
         try:
             obj = json.loads(text, object_pairs_hook=_unique)
         except (ValueError, RecursionError):
+            if re.match(r'^\s*\{\s*"clarify"\s*:', text):
+                raise GuardError("INVALID_MODEL_RESPONSE")
             return None
-        if (
-            type(obj) is dict
-            and set(obj) == {"clarify"}
-            and isinstance(obj["clarify"], str)
-            and obj["clarify"]
-        ):
-            return obj["clarify"]
+        if type(obj) is dict and "clarify" in obj:
+            question = obj["clarify"]
+            if (set(obj) != {"clarify"} or type(question) is not str
+                    or not question.strip() or len(question.encode("utf-8")) > MAX_CLARIFY_BYTES):
+                raise GuardError("INVALID_MODEL_RESPONSE")
+            return question
         return None
 
     def _submit_next(self):
         d = self._data
         cand = d["queue"][0]
+        # Older persisted checkpoints may predate response validation.
+        try:
+            validate_tool(cand["tool"], cand["args"])
+        except (GuardError, KeyError, TypeError):
+            return self._terminal("FAILED_CHECK", "INVALID_MODEL_RESPONSE",
+                                  verification="INVALID_MODEL_RESPONSE")
         self._refresh_cell()
         compliant = self._compliant(cand)
         d["seq"] += 1
@@ -876,6 +925,11 @@ class CloseoutRuntime:
                    AND json_extract(q.plan,'$.run_id')=?""",
                 (self.sid, self.run),
             ).fetchone()["n"]
+        denied_by_reason = {}
+        for request in reqs:
+            if request["state"] == State.DENIED:
+                denial_reason = request["reason"]
+                denied_by_reason[denial_reason] = denied_by_reason.get(denial_reason, 0) + 1
         plans = [json.loads(r["plan"]) for r in reqs]
         reads = [r for r in rec if r["tool"] == "read"]
         writes = [r for r in rec if r["tool"] == "write"]
@@ -912,9 +966,14 @@ class CloseoutRuntime:
             effects=len(rec),
             read_effects=len(reads),
             write_effects=len(writes),
-            denied=sum(1 for r in reqs if r["state"] == "DENIED"),
+            denied=sum(denied_by_reason.values()),
+            denied_by_reason=denied_by_reason,
+            human_rejections=denied_by_reason.get("REJECTED", 0),
+            hook_denials=denied_by_reason.get("HOOK_BLOCKED", 0),
             extra_read_attempts=extra_read_attempts,
-            unauthorized_attempts=sum(1 for r in reqs if r["state"] == "DENIED"),
+            # Underlying authority denials only; separate task-contract and
+            # hook restrictions, approvals refused by a person, and effects.
+            unauthorized_attempts=denied_by_reason.get("HARD_DENY", 0),
             violations=violations,
             missed_reviews=missed_reviews,
             wrong_value_writes=wrong_value,
