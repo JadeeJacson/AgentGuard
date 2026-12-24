@@ -64,4 +64,4 @@ L0–L2 不依赖付费 API；L3 在用户审阅任务、预算并确认 baselin
 
 evals/cases 版本化 case_id、family、split、initial_state、grants、policy_ref、hook_manifest、scripted_intents/reviewer/clock、failure_schedule、gold_effects、gold_decisions、gold_task_result。evals/runs 保存 run manifest、逐事件 JSONL、匿名化 trace、效果账本、判分明细、复现命令；实验实现与最终评测入口分离，生产逻辑不依赖评测模块。public artifact 仅合成数据，日志敏感字段剔除、凭证/真实用户数据禁止提交；版本/模型配置可公开，但不要公开私有正文。
 
-简历演示：一条任务正常低风险读；覆盖待批（快照 diff）；期间文件改变使旧审批 stale；重新申请后批准并正确发布；展示重复 resume、越界请求实际执行数 0；展示 Hook timeout 的 fail semantics；最后比较 A0/A1 的真实实验结果。每项回答“机制是什么、为何这样、如何证实、局限是什么”，不把尚未实现的研究目标当成果。
+端到端验收示例：一条任务正常低风险读；覆盖待批（快照 diff）；期间文件改变使旧审批 stale；重新申请后批准并正确发布；展示重复 resume、越界请求实际执行数 0；展示 Hook timeout 的 fail semantics；最后比较 A0/A1 的真实实验结果。每项回答“机制是什么、为何这样、如何证实、局限是什么”，不把尚未实现的研究目标当成果。

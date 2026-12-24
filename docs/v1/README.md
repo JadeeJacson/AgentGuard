@@ -1,5 +1,7 @@
 # AgentGuard V1：架构与研究路线
 
+> **历史记录（非当前接口）**：保留当时的设计或研究内容；当前实现与限制见[集成指南](../integration.md)。评测数据按原生产版本解释。
+
 2026-12-19｜待评审设计基线（不是已实现功能）
 
 [仓库](../../README.md) · [旧计划与教学脚本](../plan/README.md) · [调研依据](references.md)
@@ -56,4 +58,4 @@
 
 S1 之后每阶段保留可运行基线与 replay fixture；新策略默认不启用。S2 后已有第一个完整演示，不必等 S6。S3/S4 可以交错设计，先锁定共享协议。正式在线评测由用户确认案例、次数和预算后跑，不在本设计阶段调用付费模型。
 
-后续按 [架构](architecture.md) → [适配](runtime-adapters.md) → [Hooks](hooks.md) → [审批](approval-research.md) → [评测](evaluation.md) 走读。不要在简历提前宣称已完成；真正交付是受管闭环、Hook 合同一致性、审批对照数据、故障/攻击轨迹与可重复演示。
+后续按 [架构](architecture.md) → [适配](runtime-adapters.md) → [Hooks](hooks.md) → [审批](approval-research.md) → [评测](evaluation.md) 走读。该阶段拟交付的是受管闭环、Hook 合同一致性、审批对照数据、故障/攻击轨迹与可重复演示。

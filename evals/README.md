@@ -1,10 +1,19 @@
 # AgentGuard evaluation
 
-**2026-12-20** · [ManagedRuntime V2、Hooks 计时与 R5.1](../docs/research/next.md) · [R3.1 / R1.1 运行指南](../evals/next/README.md) · [个人实验设计](../docs/research/solo-study-design.md)
+Use this index to distinguish offline mechanism checks, archived model evidence, and proposed studies. Historical results belong to their original revisions; they are not current-version model scores.
 
-**R1–R5** · [实验报告](../docs/research/series.md) · [复现、API 与真人实验](../evals/campaign.md) · [ADR](../docs/adr/README.md)
+| Evaluation line | Evidence and reproduction |
+|---|---|
+| Foundation / scoped pilot | [offline findings](../docs/research/round1.md), `python -m evals.run`, `python -m evals.scoped` |
+| R1–R5 | [series reports](../docs/research/series.md), [campaign commands](campaign.md) |
+| ManagedRuntime V2 / R3.1 / R1.1 | [archived report](../docs/research/next.md), [runner](next/README.md) |
+| Task Hooks v0.2 | [offline checks](../docs/research/v02/README.md), [live model evidence and individual cases](../docs/research/live-20261220/README.md) |
+| Closeout | [paired model results and limitations](../docs/research/closeout/results.md), [study design](../docs/research/closeout/study.md), [offline walkthrough](../docs/research/closeout/walkthrough.md) |
+| Human study | [protocol only](../docs/research/solo-study-design.md); no measured participant outcomes |
 
-扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。
+From a source checkout, `python scripts/check.py` runs local regression and archived integrity checks without model API calls. `python scripts/check_closeout_results.py` checks archived summaries, not a fresh model evaluation. Paid calls require explicit live commands and budgets; review the relevant runner before use.
+
+## Historical foundation runner
 
 Reference: TEA method migration, see ADR 0009. Existing `evals.run/scoped/bench`
 remain the historical Foundation pilot; use the new isolated research runner for new studies.

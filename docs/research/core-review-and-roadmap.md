@@ -1,5 +1,7 @@
 # Foundation 复审、走读与后续研究
 
+> **历史记录（非当前接口）**：保留当时的设计或研究内容；当前实现与限制见[集成指南](../integration.md)。评测数据按原生产版本解释。
+
 **R1–R5** · [实验报告](../../docs/research/series.md) · [复现、API 与真人实验](../../evals/campaign.md) · [ADR](../../docs/adr/README.md)
 
 扩展实验在 evals/lab。TEA 双宿主、合成许可实验、因子组合和压测已执行。模型 API 与真人实验待采集。下方保留基础版本说明。

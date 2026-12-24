@@ -1,5 +1,4 @@
 include README.md README.en.md CHANGELOG.md config.example.toml
-recursive-include docs *.md *.json *.py *.html *.gif *.png
+recursive-include docs *.md *.json *.py *.html *.gif *.png *.svg
 recursive-include scripts *.py
 recursive-include evals *.md
-recursive-include archive/learning *.md
